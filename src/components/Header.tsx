@@ -1,10 +1,11 @@
-import { Leaf, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LanguageSelector } from '@/components/LanguageSelector';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useApp } from '@/contexts/AppContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from '@/hooks/useTranslation';
+import logo from '@/assets/logo.png';
 
 export function Header() {
   const { role, setRole } = useApp();
@@ -38,9 +39,7 @@ export function Header() {
             </Button>
           )}
           <div className="flex items-center gap-2">
-            <div className="icon-circle-primary w-10 h-10 rounded-xl">
-              <Leaf className="h-5 w-5" />
-            </div>
+            <img src={logo} alt="Krishi-seva Logo" className="w-10 h-10 rounded-xl object-contain" />
             <div>
               <h1 className="text-lg font-bold text-foreground leading-tight">{t('app.name')}</h1>
               <p className="text-xs text-muted-foreground hidden sm:block">{t('app.tagline')}</p>
