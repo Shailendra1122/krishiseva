@@ -1,10 +1,24 @@
 import { useState, useRef } from 'react';
-import { Upload, Camera, X, AlertTriangle, CheckCircle, Info, Loader2 } from 'lucide-react';
+import { Upload, Camera, X, AlertTriangle, CheckCircle, Info, Loader2, Pill, ShoppingCart, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { DiseaseResult } from '@/types';
 
-// Simulated AI results
-const mockDiseaseResults: DiseaseResult[] = [
+interface MedicineSuggestion {
+  name: string;
+  brand: string;
+  dosage: string;
+  price: number;
+  icon: string;
+  organic: boolean;
+}
+
+interface ExtendedDiseaseResult extends DiseaseResult {
+  medicines: MedicineSuggestion[];
+}
+
+// Simulated AI results with medicine suggestions
+const mockDiseaseResults: ExtendedDiseaseResult[] = [
   {
     diseaseName: "Leaf Rust (Puccinia triticina)",
     severity: 'medium',
@@ -18,6 +32,11 @@ const mockDiseaseResults: DiseaseResult[] = [
       "Use rust-resistant wheat varieties",
       "Apply preventive fungicide before symptoms appear",
       "Avoid excessive nitrogen fertilization"
+    ],
+    medicines: [
+      { name: 'Propiconazole 25% EC', brand: 'Tilt', dosage: '1ml/L', price: 450, icon: '🧪', organic: false },
+      { name: 'Tebuconazole 25.9% EC', brand: 'Folicur', dosage: '1.5ml/L', price: 520, icon: '💊', organic: false },
+      { name: 'Mancozeb 75% WP', brand: 'Dithane M-45', dosage: '2.5g/L', price: 350, icon: '🟤', organic: false }
     ]
   },
   {
@@ -33,6 +52,11 @@ const mockDiseaseResults: DiseaseResult[] = [
       "Plant resistant varieties",
       "Avoid overhead watering",
       "Maintain proper spacing"
+    ],
+    medicines: [
+      { name: 'Sulfur 80% WDG', brand: 'Sulfex', dosage: '2g/L', price: 180, icon: '🟡', organic: true },
+      { name: 'Neem Oil 10000 PPM', brand: 'NeemGuard', dosage: '3ml/L', price: 320, icon: '🌿', organic: true },
+      { name: 'Propiconazole 25% EC', brand: 'Tilt', dosage: '1ml/L', price: 450, icon: '🧪', organic: false }
     ]
   },
   {
@@ -48,14 +72,23 @@ const mockDiseaseResults: DiseaseResult[] = [
       "Use disease-free seeds",
       "Practice crop rotation",
       "Maintain field sanitation"
+    ],
+    medicines: [
+      { name: 'Copper Oxychloride 50% WP', brand: 'Blitox', dosage: '3g/L', price: 280, icon: '🔵', organic: true },
+      { name: 'Tebuconazole 25.9% EC', brand: 'Folicur', dosage: '1.5ml/L', price: 520, icon: '💊', organic: false },
+      { name: 'Trichoderma Viride', brand: 'BioShield', dosage: '5g/L', price: 250, icon: '🦠', organic: true }
     ]
   }
 ];
 
-export function CropUpload() {
+interface CropUploadProps {
+  onNavigateToMedicines?: () => void;
+}
+
+export function CropUpload({ onNavigateToMedicines }: CropUploadProps) {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [result, setResult] = useState<DiseaseResult | null>(null);
+  const [result, setResult] = useState<ExtendedDiseaseResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -244,6 +277,57 @@ export function CropUpload() {
               ))}
             </ul>
           </div>
+
+          {/* Medicine Suggestions */}
+          {result.medicines && result.medicines.length > 0 && (
+            <div className="mt-6 pt-6 border-t border-border">
+              <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                <span className="w-6 h-6 rounded bg-primary/10 text-primary flex items-center justify-center text-sm">
+                  <Pill className="h-4 w-4" />
+                </span>
+                Recommended Medicines
+              </h4>
+              <div className="space-y-3">
+                {result.medicines.map((medicine, i) => (
+                  <Card key={i} className="border-border/50">
+                    <CardContent className="p-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">{medicine.icon}</span>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-medium text-foreground">{medicine.name}</p>
+                              {medicine.organic && (
+                                <span className="px-1.5 py-0.5 bg-success/10 text-success text-[10px] rounded-full">
+                                  Organic
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-muted-foreground">{medicine.brand} • {medicine.dosage}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-bold text-primary">₹{medicine.price}</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+              
+              {onNavigateToMedicines && (
+                <Button 
+                  variant="outline" 
+                  className="w-full mt-4 gap-2"
+                  onClick={onNavigateToMedicines}
+                >
+                  <ShoppingCart className="h-4 w-4" />
+                  Browse Medicine Store
+                  <ExternalLink className="h-3 w-3" />
+                </Button>
+              )}
+            </div>
+          )}
 
           {/* Actions */}
           <div className="mt-6 pt-6 border-t border-border flex gap-3">
