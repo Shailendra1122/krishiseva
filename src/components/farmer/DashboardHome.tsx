@@ -5,26 +5,39 @@ import { CropSelection } from './CropSelection';
 import { MarketPrices } from './MarketPrices';
 
 interface DashboardHomeProps {
-  onNavigate: (tab: 'disease' | 'soil' | 'market' | 'analytics') => void;
+  onNavigate: (tab: 'disease' | 'soil' | 'market' | 'analytics' | 'medicines') => void;
 }
 
 export function DashboardHome({ onNavigate }: DashboardHomeProps) {
   return (
     <div className="space-y-6">
-      {/* Weather */}
-      <WeatherWidget />
+      {/* Weather - Hero Section */}
+      <section>
+        <WeatherWidget />
+      </section>
 
-      {/* Quick Stats */}
-      <QuickStats />
+      {/* Quick Stats Grid */}
+      <section>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
+          📊 Farm Overview
+        </h2>
+        <QuickStats />
+      </section>
 
       {/* Quick Actions */}
-      <QuickActions onNavigate={onNavigate} />
+      <section>
+        <QuickActions onNavigate={onNavigate} />
+      </section>
 
       {/* Crop Selection */}
-      <CropSelection />
+      <section>
+        <CropSelection />
+      </section>
 
       {/* Market Prices */}
-      <MarketPrices />
+      <section>
+        <MarketPrices />
+      </section>
     </div>
   );
 }
