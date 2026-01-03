@@ -5,7 +5,7 @@ import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface DashboardHomeProps {
-  onNavigate: (tab: 'disease' | 'soil' | 'market' | 'analytics' | 'medicines' | 'rentals' | 'schemes' | 'weather') => void;
+  onNavigate: (tab: 'disease' | 'soil' | 'market' | 'analytics' | 'medicines' | 'rentals' | 'schemes' | 'weather' | 'sell') => void;
 }
 
 export function DashboardHome({ onNavigate }: DashboardHomeProps) {
