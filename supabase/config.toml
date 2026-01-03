@@ -1,1 +1,7 @@
 project_id = "uspgjoafcqqrbaczwafa"
+
+[functions.analyze-crop]
+verify_jwt = false
+
+[functions.analyze-soil]
+verify_jwt = false

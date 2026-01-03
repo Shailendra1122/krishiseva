@@ -1,36 +1,26 @@
 import { useState, useRef } from 'react';
-import { Upload, Droplets, FlaskConical, Leaf, Gauge, Camera, Loader2, Sprout, Calendar, Lightbulb } from 'lucide-react';
+import { Upload, Droplets, FlaskConical, Leaf, Gauge, Camera, Loader2, Sprout, Calendar, Lightbulb, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface SoilMetrics {
   moisture: number;
   ph: number;
   fertility: 'Low' | 'Medium' | 'High';
   efficiency: number;
+  soilType?: string;
+  color?: string;
+  texture?: string;
+  recommendedCrops?: { name: string; suitability: number; icon: string }[];
+  plantingSeasons?: { crop: string; season: string; icon: string }[];
+  tips?: string[];
 }
 
-const recommendedCrops = [
-  { name: 'Wheat', suitability: 95, icon: '🌾' },
-  { name: 'Rice', suitability: 88, icon: '🌾' },
-  { name: 'Potato', suitability: 82, icon: '🥔' },
-  { name: 'Onion', suitability: 78, icon: '🧅' },
-];
-
-const plantingSeasons = [
-  { crop: 'Wheat', season: 'Oct - Nov', icon: '🌾' },
-  { crop: 'Rice', season: 'Jun - Jul', icon: '🌾' },
-  { crop: 'Potato', season: 'Oct - Dec', icon: '🥔' },
-];
-
-const soilTips = [
-  'Add organic compost to improve soil fertility',
-  'Maintain pH between 6.0-7.0 for optimal growth',
-  'Use mulching to retain soil moisture',
-  'Rotate crops annually to prevent nutrient depletion',
-];
-
 export function SoilAnalysis() {
+  const { t } = useTranslation();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [metrics, setMetrics] = useState<SoilMetrics | null>(null);
@@ -48,17 +38,43 @@ export function SoilAnalysis() {
     }
   };
 
-  const analyzeSoil = () => {
+  const analyzeSoil = async () => {
+    if (!selectedImage) return;
+    
     setIsAnalyzing(true);
-    setTimeout(() => {
-      setMetrics({
-        moisture: 65,
-        ph: 6.5,
-        fertility: 'High',
-        efficiency: 85,
+    
+    try {
+      const { data, error } = await supabase.functions.invoke('analyze-soil', {
+        body: { imageBase64: selectedImage }
       });
+
+      if (error) {
+        console.error('Analysis error:', error);
+        toast.error('Failed to analyze soil. Please try again.');
+        return;
+      }
+
+      if (data.error) {
+        toast.error(data.error);
+        return;
+      }
+
+      setMetrics(data as SoilMetrics);
+      toast.success('Soil analysis complete!');
+    } catch (err) {
+      console.error('Error analyzing soil:', err);
+      toast.error('An error occurred. Please try again.');
+    } finally {
       setIsAnalyzing(false);
-    }, 2000);
+    }
+  };
+
+  const clearImage = () => {
+    setSelectedImage(null);
+    setMetrics(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const getFertilityColor = (fertility: string) => {
@@ -69,13 +85,33 @@ export function SoilAnalysis() {
     }
   };
 
+  const recommendedCrops = metrics?.recommendedCrops || [
+    { name: 'Wheat', suitability: 95, icon: '🌾' },
+    { name: 'Rice', suitability: 88, icon: '🌾' },
+    { name: 'Potato', suitability: 82, icon: '🥔' },
+    { name: 'Onion', suitability: 78, icon: '🧅' },
+  ];
+
+  const plantingSeasons = metrics?.plantingSeasons || [
+    { crop: 'Wheat', season: 'Oct - Nov', icon: '🌾' },
+    { crop: 'Rice', season: 'Jun - Jul', icon: '🌾' },
+    { crop: 'Potato', season: 'Oct - Dec', icon: '🥔' },
+  ];
+
+  const soilTips = metrics?.tips || [
+    'Add organic compost to improve soil fertility',
+    'Maintain pH between 6.0-7.0 for optimal growth',
+    'Use mulching to retain soil moisture',
+    'Rotate crops annually to prevent nutrient depletion',
+  ];
+
   return (
     <div className="space-y-6">
       {/* Upload Section */}
       <div className="card-elevated p-6">
-        <h2 className="text-xl font-bold text-foreground mb-4">Soil Analysis</h2>
+        <h2 className="text-xl font-bold text-foreground mb-4">{t('tabInfo.soil.title')}</h2>
         <p className="text-sm text-muted-foreground mb-4">
-          Upload a photo of your soil for AI-powered analysis
+          {t('tabInfo.soil.subtitle')}
         </p>
 
         {!selectedImage ? (
@@ -114,13 +150,19 @@ export function SoilAnalysis() {
           <div className="space-y-4">
             <div className="relative rounded-2xl overflow-hidden">
               <img src={selectedImage} alt="Soil" className="w-full h-48 object-cover" />
+              <button
+                onClick={clearImage}
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-background/90 backdrop-blur flex items-center justify-center shadow-lg hover:bg-background transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
             </div>
             {!metrics && (
               <Button onClick={analyzeSoil} disabled={isAnalyzing} className="w-full" size="lg">
                 {isAnalyzing ? (
                   <>
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    Analyzing Soil...
+                    Analyzing Soil with AI...
                   </>
                 ) : (
                   <>
@@ -137,6 +179,15 @@ export function SoilAnalysis() {
       {/* Metrics Display */}
       {metrics && (
         <>
+          {/* Soil Type Info */}
+          {metrics.soilType && (
+            <div className="card-elevated p-5 animate-slide-up">
+              <h3 className="font-semibold text-foreground mb-2">Soil Type: {metrics.soilType}</h3>
+              {metrics.color && <p className="text-sm text-muted-foreground">Color: {metrics.color}</p>}
+              {metrics.texture && <p className="text-sm text-muted-foreground">Texture: {metrics.texture}</p>}
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-4 animate-slide-up">
             <div className="card-elevated p-4 text-center">
               <div className="w-12 h-12 rounded-xl bg-info/10 flex items-center justify-center mx-auto mb-2">
@@ -230,10 +281,7 @@ export function SoilAnalysis() {
           <Button 
             variant="outline" 
             className="w-full"
-            onClick={() => {
-              setSelectedImage(null);
-              setMetrics(null);
-            }}
+            onClick={clearImage}
           >
             Analyze Another Sample
           </Button>
