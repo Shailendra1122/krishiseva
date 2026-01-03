@@ -1,7 +1,7 @@
 import { 
-  Camera, Droplets, Store, BarChart3, Pill, 
-  Tractor, Landmark, Recycle, MessageCircle, 
-  Cloud, Calculator 
+  Camera, Store, BarChart3, Pill, 
+  Tractor, Landmark, MessageCircle, 
+  Cloud, Droplets
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -10,11 +10,11 @@ interface QuickAction {
   description: string;
   icon: React.ElementType;
   actionLabel: string;
-  onClick?: () => void;
+  tab?: 'disease' | 'soil' | 'market' | 'analytics' | 'medicines' | 'rentals' | 'schemes' | 'weather';
 }
 
 interface QuickActionsProps {
-  onNavigate: (tab: 'disease' | 'soil' | 'market' | 'analytics' | 'medicines') => void;
+  onNavigate: (tab: 'disease' | 'soil' | 'market' | 'analytics' | 'medicines' | 'rentals' | 'schemes' | 'weather') => void;
 }
 
 export function QuickActions({ onNavigate }: QuickActionsProps) {
@@ -24,44 +24,49 @@ export function QuickActions({ onNavigate }: QuickActionsProps) {
       description: 'Upload photos of your plants to detect diseases and get treatment advice.',
       icon: Camera,
       actionLabel: 'Diagnose Now',
-      onClick: () => onNavigate('disease'),
+      tab: 'disease',
     },
     {
       title: 'Market Analysis',
       description: 'Check real-time crop prices in local and nearby markets to make better selling decisions.',
-      icon: BarChart3,
+      icon: Store,
       actionLabel: 'View Prices',
-      onClick: () => onNavigate('market'),
+      tab: 'market',
     },
     {
       title: 'Weather Advisory',
       description: 'Get hyperlocal weather forecasts and personalized crop-specific calendar advice.',
       icon: Cloud,
       actionLabel: 'Check Forecast',
+      tab: 'weather',
     },
     {
-      title: 'Water Footprint Calculator',
-      description: 'Calculate water requirements for your crops based on soil type, region, and environmental conditions.',
-      icon: Calculator,
-      actionLabel: 'Calculate Now',
+      title: 'Soil Analysis',
+      description: 'Analyze your soil health and get recommendations for the best crops to grow.',
+      icon: Droplets,
+      actionLabel: 'Analyze Soil',
+      tab: 'soil',
     },
     {
       title: 'Equipment Rental',
       description: 'Rent or share farming equipment with other farmers in your area.',
       icon: Tractor,
       actionLabel: 'Find Equipment',
+      tab: 'rentals',
     },
     {
       title: 'Government Schemes',
       description: 'Explore various agricultural schemes, subsidies and get assistance with applications.',
       icon: Landmark,
       actionLabel: 'Explore Schemes',
+      tab: 'schemes',
     },
     {
-      title: 'Crop Waste Exchange',
-      description: 'Sell your crop waste to government biofuel programs and earn additional income.',
-      icon: Recycle,
-      actionLabel: 'Sell Waste',
+      title: 'Medicine Store',
+      description: 'Buy quality agricultural medicines, pesticides, and fertilizers at best prices.',
+      icon: Pill,
+      actionLabel: 'Shop Now',
+      tab: 'medicines',
     },
     {
       title: 'Farmer Assistant',
@@ -79,7 +84,7 @@ export function QuickActions({ onNavigate }: QuickActionsProps) {
           return (
             <Card 
               key={action.title}
-              onClick={action.onClick}
+              onClick={() => action.tab && onNavigate(action.tab)}
               className="bg-card/80 dark:bg-card/40 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-300 cursor-pointer group hover:shadow-lg"
               style={{ animationDelay: `${index * 50}ms` }}
             >
