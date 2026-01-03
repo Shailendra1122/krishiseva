@@ -1,7 +1,14 @@
-import { Cloud, Sun, Droplets, Wind, ThermometerSun, CloudRain, Loader2, MapPin } from 'lucide-react';
+import { Cloud, Sun, Droplets, Wind, ThermometerSun, CloudRain, Loader2, MapPin, CloudSnow } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+
+interface ForecastDay {
+  day: string;
+  temp: number;
+  icon: string;
+  description: string;
+}
 
 interface WeatherData {
   city: string;
@@ -12,15 +19,8 @@ interface WeatherData {
   description: string;
   icon: string;
   windSpeed: number;
+  forecast?: ForecastDay[];
 }
-
-const forecastDays = [
-  { day: 'Today', icon: Sun, temp: 32, condition: 'Sunny', isToday: true },
-  { day: 'Tue', icon: Cloud, temp: 28, condition: 'Cloudy' },
-  { day: 'Wed', icon: CloudRain, temp: 26, condition: 'Rain' },
-  { day: 'Thu', icon: Sun, temp: 30, condition: 'Sunny' },
-  { day: 'Fri', icon: Cloud, temp: 29, condition: 'Partly Cloudy' },
-];
 
 export function WeatherWidget() {
   const [weather, setWeather] = useState<WeatherData | null>(null);
@@ -40,9 +40,6 @@ export function WeatherWidget() {
       if (data.error) throw new Error(data.error);
 
       setWeather(data);
-      if (data.temperature) {
-        forecastDays[0].temp = data.temperature;
-      }
     } catch (err) {
       console.error('Failed to fetch weather:', err);
       setError('Could not load weather');
@@ -63,9 +60,6 @@ export function WeatherWidget() {
       if (data.error) throw new Error(data.error);
 
       setWeather(data);
-      if (data.temperature) {
-        forecastDays[0].temp = data.temperature;
-      }
     } catch (err) {
       console.error('Failed to fetch weather:', err);
       setError('Could not load weather');
@@ -98,7 +92,6 @@ export function WeatherWidget() {
   };
 
   useEffect(() => {
-    // Load default city on mount
     fetchWeatherByCity('Delhi,IN');
   }, []);
 
@@ -107,6 +100,7 @@ export function WeatherWidget() {
     if (iconCode.includes('01')) return Sun;
     if (iconCode.includes('02') || iconCode.includes('03') || iconCode.includes('04')) return Cloud;
     if (iconCode.includes('09') || iconCode.includes('10')) return CloudRain;
+    if (iconCode.includes('13')) return CloudSnow;
     return Sun;
   };
 
@@ -195,26 +189,29 @@ export function WeatherWidget() {
         <div className="pt-4 border-t border-border">
           <p className="text-xs font-medium text-muted-foreground mb-3 uppercase tracking-wider">5-Day Forecast</p>
           <div className="flex justify-between gap-2">
-            {forecastDays.map((day) => {
-              const Icon = day.icon;
+            {(weather?.forecast && weather.forecast.length > 0 ? weather.forecast : [
+              { day: 'Today', temp: weather?.temperature || 0, icon: weather?.icon || '01d', description: '' },
+            ]).slice(0, 5).map((day, index) => {
+              const Icon = getWeatherIcon(day.icon);
+              const isToday = index === 0;
               return (
                 <div 
-                  key={day.day} 
+                  key={day.day + index} 
                   className={`flex-1 text-center p-2 rounded-xl transition-all ${
-                    day.isToday 
+                    isToday 
                       ? 'bg-primary/10 border border-primary/20' 
                       : 'hover:bg-muted/50'
                   }`}
                 >
-                  <p className={`text-xs mb-2 ${day.isToday ? 'font-semibold text-primary' : 'text-muted-foreground'}`}>
+                  <p className={`text-xs mb-2 ${isToday ? 'font-semibold text-primary' : 'text-muted-foreground'}`}>
                     {day.day}
                   </p>
                   <div className={`w-8 h-8 rounded-full mx-auto mb-2 flex items-center justify-center ${
-                    day.isToday ? 'bg-warning/20' : 'bg-muted/50'
+                    isToday ? 'bg-warning/20' : 'bg-muted/50'
                   }`}>
-                    <Icon className={`h-4 w-4 ${day.isToday ? 'text-warning' : 'text-muted-foreground'}`} />
+                    <Icon className={`h-4 w-4 ${isToday ? 'text-warning' : 'text-muted-foreground'}`} />
                   </div>
-                  <p className={`text-sm font-bold ${day.isToday ? 'text-primary' : 'text-foreground'}`}>
+                  <p className={`text-sm font-bold ${isToday ? 'text-primary' : 'text-foreground'}`}>
                     {day.temp}°
                   </p>
                 </div>

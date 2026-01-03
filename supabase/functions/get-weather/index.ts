@@ -21,30 +21,79 @@ serve(async (req) => {
       throw new Error('Weather API key not configured');
     }
 
-    let url: string;
+    let currentUrl: string;
+    let forecastUrl: string;
     
     if (lat && lon) {
-      url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+      currentUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+      forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
       console.log(`Fetching weather for coordinates: ${lat}, ${lon}`);
     } else if (city) {
-      url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`;
+      currentUrl = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`;
+      forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`;
       console.log(`Fetching weather for city: ${city}`);
     } else {
-      // Default to a major city in India
-      url = `https://api.openweathermap.org/data/2.5/weather?q=Delhi,IN&appid=${apiKey}&units=metric`;
+      currentUrl = `https://api.openweathermap.org/data/2.5/weather?q=Delhi,IN&appid=${apiKey}&units=metric`;
+      forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=Delhi,IN&appid=${apiKey}&units=metric`;
       console.log('Fetching weather for default location: Delhi');
     }
 
-    const response = await fetch(url);
+    // Fetch current weather and forecast in parallel
+    const [currentResponse, forecastResponse] = await Promise.all([
+      fetch(currentUrl),
+      fetch(forecastUrl)
+    ]);
     
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`OpenWeather API error: ${response.status} - ${errorText}`);
-      throw new Error(`Weather API returned ${response.status}`);
+    if (!currentResponse.ok) {
+      const errorText = await currentResponse.text();
+      console.error(`OpenWeather API error: ${currentResponse.status} - ${errorText}`);
+      throw new Error(`Weather API returned ${currentResponse.status}`);
     }
 
-    const weatherData = await response.json();
+    const weatherData = await currentResponse.json();
     console.log('Weather data fetched successfully:', weatherData.name);
+
+    // Process forecast data
+    let forecast: Array<{ day: string; temp: number; icon: string; description: string }> = [];
+    
+    if (forecastResponse.ok) {
+      const forecastData = await forecastResponse.json();
+      console.log('Forecast data fetched successfully');
+      
+      // Get one forecast per day (around noon for each day)
+      const dailyForecasts = new Map<string, typeof forecastData.list[0]>();
+      
+      for (const item of forecastData.list) {
+        const date = new Date(item.dt * 1000);
+        const dateKey = date.toISOString().split('T')[0];
+        const hour = date.getHours();
+        
+        // Prefer forecasts around noon (12:00)
+        if (!dailyForecasts.has(dateKey) || (hour >= 11 && hour <= 14)) {
+          dailyForecasts.set(dateKey, item);
+        }
+      }
+      
+      // Convert to array and take first 5 days
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      let count = 0;
+      
+      for (const [dateKey, item] of dailyForecasts) {
+        if (count >= 5) break;
+        
+        const date = new Date(dateKey);
+        const dayName = count === 0 ? 'Today' : days[date.getDay()];
+        
+        forecast.push({
+          day: dayName,
+          temp: Math.round(item.main.temp),
+          icon: item.weather[0].icon,
+          description: item.weather[0].description
+        });
+        
+        count++;
+      }
+    }
 
     // Transform to a simpler format
     const result = {
@@ -60,6 +109,7 @@ serve(async (req) => {
       pressure: weatherData.main?.pressure,
       sunrise: weatherData.sys?.sunrise,
       sunset: weatherData.sys?.sunset,
+      forecast,
     };
 
     return new Response(JSON.stringify(result), {
