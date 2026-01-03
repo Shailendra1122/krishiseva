@@ -4,11 +4,13 @@ import { LanguageSelector } from '@/components/LanguageSelector';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useApp } from '@/contexts/AppContext';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from '@/hooks/useTranslation';
 
 export function Header() {
   const { role, setRole } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
   
   const showBackButton = location.pathname !== '/';
 
@@ -40,8 +42,8 @@ export function Header() {
               <Leaf className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-foreground leading-tight">Kissan-Mitra</h1>
-              <p className="text-xs text-muted-foreground hidden sm:block">AI-Powered Farming</p>
+              <h1 className="text-lg font-bold text-foreground leading-tight">{t('app.name')}</h1>
+              <p className="text-xs text-muted-foreground hidden sm:block">{t('app.tagline')}</p>
             </div>
           </div>
         </div>

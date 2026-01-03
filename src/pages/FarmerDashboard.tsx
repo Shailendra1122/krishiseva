@@ -12,31 +12,33 @@ import { RentalServicesPage } from '@/components/farmer/RentalServicesPage';
 import { GovernmentSchemesPage } from '@/components/farmer/GovernmentSchemesPage';
 import { WeatherWidget } from '@/components/farmer/WeatherWidget';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/useTranslation';
 
 type Tab = 'home' | 'disease' | 'soil' | 'market' | 'analytics' | 'medicines' | 'rentals' | 'schemes' | 'weather';
 
-const tabs = [
-  { id: 'home' as Tab, label: 'Home', icon: Home },
-  { id: 'disease' as Tab, label: 'Scan', icon: Camera },
-  { id: 'medicines' as Tab, label: 'Meds', icon: Pill },
-  { id: 'rentals' as Tab, label: 'Rentals', icon: Tractor },
-  { id: 'schemes' as Tab, label: 'Schemes', icon: Landmark },
-];
-
-const tabInfo: Record<Tab, { title: string; subtitle: string; emoji: string }> = {
-  home: { title: 'Welcome, Farmer! 👨‍🌾', subtitle: 'What would you like to do today?', emoji: '🏠' },
-  disease: { title: 'Crop Health Scanner', subtitle: 'Upload a photo to detect diseases', emoji: '📷' },
-  soil: { title: 'Soil Analysis', subtitle: 'Analyze your soil for best crops', emoji: '🌱' },
-  market: { title: 'Market Access', subtitle: 'Connect with buyers and sell crops', emoji: '🏪' },
-  analytics: { title: 'Farm Analytics', subtitle: 'Insights, predictions & trends', emoji: '📊' },
-  medicines: { title: 'Medicine Store', subtitle: 'Buy quality agri-medicines', emoji: '💊' },
-  rentals: { title: 'Equipment Rental', subtitle: 'Rent farming equipment easily', emoji: '🚜' },
-  schemes: { title: 'Government Schemes', subtitle: 'Explore subsidies & benefits', emoji: '🏛️' },
-  weather: { title: 'Weather Advisory', subtitle: 'Hyperlocal weather forecasts', emoji: '☁️' },
-};
-
 export default function FarmerDashboard() {
   const [activeTab, setActiveTab] = useState<Tab>('home');
+  const { t } = useTranslation();
+
+  const tabs = [
+    { id: 'home' as Tab, label: t('tab.home'), icon: Home },
+    { id: 'disease' as Tab, label: t('tab.scan'), icon: Camera },
+    { id: 'medicines' as Tab, label: t('tab.meds'), icon: Pill },
+    { id: 'rentals' as Tab, label: t('tab.rentals'), icon: Tractor },
+    { id: 'schemes' as Tab, label: t('tab.schemes'), icon: Landmark },
+  ];
+
+  const tabInfo: Record<Tab, { title: string; subtitle: string; emoji: string }> = {
+    home: { title: t('tabInfo.home.title'), subtitle: t('tabInfo.home.subtitle'), emoji: '🏠' },
+    disease: { title: t('tabInfo.disease.title'), subtitle: t('tabInfo.disease.subtitle'), emoji: '📷' },
+    soil: { title: t('tabInfo.soil.title'), subtitle: t('tabInfo.soil.subtitle'), emoji: '🌱' },
+    market: { title: t('tabInfo.market.title'), subtitle: t('tabInfo.market.subtitle'), emoji: '🏪' },
+    analytics: { title: t('tabInfo.analytics.title'), subtitle: t('tabInfo.analytics.subtitle'), emoji: '📊' },
+    medicines: { title: t('tabInfo.medicines.title'), subtitle: t('tabInfo.medicines.subtitle'), emoji: '💊' },
+    rentals: { title: t('tabInfo.rentals.title'), subtitle: t('tabInfo.rentals.subtitle'), emoji: '🚜' },
+    schemes: { title: t('tabInfo.schemes.title'), subtitle: t('tabInfo.schemes.subtitle'), emoji: '🏛️' },
+    weather: { title: t('tabInfo.weather.title'), subtitle: t('tabInfo.weather.subtitle'), emoji: '☁️' },
+  };
 
   const handleNavigate = (tab: Tab) => {
     setActiveTab(tab);
