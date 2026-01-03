@@ -3,12 +3,12 @@ import { Language } from '@/types';
 export const translations: Record<Language, Record<string, string>> = {
   en: {
     // Header
-    'app.name': 'Krishi-seva',
+    'app.name': 'Kissan-Mitra',
     'app.tagline': 'AI-Powered Farming',
     
     // Home / Role Selection
     'home.badge': 'AI-Powered Farming Decisions',
-    'home.title': 'Krishi-seva',
+    'home.title': 'Kissan-Mitra',
     'home.subtitle': 'Empowering farmers with AI-driven crop disease detection, soil intelligence, and direct market access',
     'home.whoAreYou': 'Who are you?',
     
@@ -100,12 +100,12 @@ export const translations: Record<Language, Record<string, string>> = {
   
   hi: {
     // Header
-    'app.name': 'कृषि-सेवा',
+    'app.name': 'किसान-मित्र',
     'app.tagline': 'AI-संचालित खेती',
     
     // Home / Role Selection
     'home.badge': 'AI-संचालित खेती के निर्णय',
-    'home.title': 'कृषि-सेवा',
+    'home.title': 'किसान-मित्र',
     'home.subtitle': 'AI-संचालित फसल रोग पहचान, मिट्टी की जानकारी और सीधे बाजार पहुंच के साथ किसानों को सशक्त बनाना',
     'home.whoAreYou': 'आप कौन हैं?',
     
@@ -197,12 +197,12 @@ export const translations: Record<Language, Record<string, string>> = {
   
   mr: {
     // Header
-    'app.name': 'कृषी-सेवा',
+    'app.name': 'किसान-मित्र',
     'app.tagline': 'AI-संचालित शेती',
     
     // Home / Role Selection
     'home.badge': 'AI-संचालित शेती निर्णय',
-    'home.title': 'कृषी-सेवा',
+    'home.title': 'किसान-मित्र',
     'home.subtitle': 'AI-संचालित पीक रोग ओळख, माती बुद्धिमत्ता आणि थेट बाजार प्रवेशासह शेतकऱ्यांना सक्षम करणे',
     'home.whoAreYou': 'तुम्ही कोण आहात?',
     
@@ -294,12 +294,12 @@ export const translations: Record<Language, Record<string, string>> = {
   
   pa: {
     // Header
-    'app.name': 'ਕ੍ਰਿਸ਼ੀ-ਸੇਵਾ',
+    'app.name': 'ਕਿਸਾਨ-ਮਿੱਤਰ',
     'app.tagline': 'AI-ਸੰਚਾਲਿਤ ਖੇਤੀ',
     
     // Home / Role Selection
     'home.badge': 'AI-ਸੰਚਾਲਿਤ ਖੇਤੀ ਫੈਸਲੇ',
-    'home.title': 'ਕ੍ਰਿਸ਼ੀ-ਸੇਵਾ',
+    'home.title': 'ਕਿਸਾਨ-ਮਿੱਤਰ',
     'home.subtitle': 'AI-ਸੰਚਾਲਿਤ ਫਸਲ ਰੋਗ ਪਛਾਣ, ਮਿੱਟੀ ਦੀ ਜਾਣਕਾਰੀ ਅਤੇ ਸਿੱਧੀ ਮੰਡੀ ਪਹੁੰਚ ਨਾਲ ਕਿਸਾਨਾਂ ਨੂੰ ਸਸ਼ਕਤ ਬਣਾਉਣਾ',
     'home.whoAreYou': 'ਤੁਸੀਂ ਕੌਣ ਹੋ?',
     
@@ -391,12 +391,12 @@ export const translations: Record<Language, Record<string, string>> = {
   
   te: {
     // Header
-    'app.name': 'కృషి-సేవ',
+    'app.name': 'కిసాన్-మిత్ర',
     'app.tagline': 'AI-ఆధారిత వ్యవసాయం',
     
     // Home / Role Selection
     'home.badge': 'AI-ఆధారిత వ్యవసాయ నిర్ణయాలు',
-    'home.title': 'కృషి-సేవ',
+    'home.title': 'కిసాన్-మిత్ర',
     'home.subtitle': 'AI-ఆధారిత పంట వ్యాధి గుర్తింపు, నేల తెలివితేటలు మరియు ప్రత్యక్ష మార్కెట్ యాక్సెస్‌తో రైతులను శక్తివంతం చేయడం',
     'home.whoAreYou': 'మీరు ఎవరు?',
     
@@ -488,12 +488,12 @@ export const translations: Record<Language, Record<string, string>> = {
   
   ta: {
     // Header
-    'app.name': 'கிருஷி-சேவா',
+    'app.name': 'கிசான்-மித்ரா',
     'app.tagline': 'AI-இயக்கப்படும் விவசாயம்',
     
     // Home / Role Selection
     'home.badge': 'AI-இயக்கப்படும் விவசாய முடிவுகள்',
-    'home.title': 'கிருஷி-சேவா',
+    'home.title': 'கிசான்-மித்ரா',
     'home.subtitle': 'AI-இயக்கப்படும் பயிர் நோய் கண்டறிதல், மண் அறிவு மற்றும் நேரடி சந்தை அணுகல் மூலம் விவசாயிகளை வலுப்படுத்துதல்',
     'home.whoAreYou': 'நீங்கள் யார்?',
     
