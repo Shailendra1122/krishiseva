@@ -11,10 +11,11 @@ import { MedicineMarketplace } from '@/components/farmer/MedicineMarketplace';
 import { RentalServicesPage } from '@/components/farmer/RentalServicesPage';
 import { GovernmentSchemesPage } from '@/components/farmer/GovernmentSchemesPage';
 import { WeatherWidget } from '@/components/farmer/WeatherWidget';
+import { SellProduce } from '@/components/farmer/SellProduce';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';
 
-type Tab = 'home' | 'disease' | 'soil' | 'market' | 'analytics' | 'medicines' | 'rentals' | 'schemes' | 'weather';
+type Tab = 'home' | 'disease' | 'soil' | 'market' | 'analytics' | 'medicines' | 'rentals' | 'schemes' | 'weather' | 'sell';
 
 export default function FarmerDashboard() {
   const [activeTab, setActiveTab] = useState<Tab>('home');
@@ -38,6 +39,7 @@ export default function FarmerDashboard() {
     rentals: { title: t('tabInfo.rentals.title'), subtitle: t('tabInfo.rentals.subtitle'), emoji: '🚜' },
     schemes: { title: t('tabInfo.schemes.title'), subtitle: t('tabInfo.schemes.subtitle'), emoji: '🏛️' },
     weather: { title: t('tabInfo.weather.title'), subtitle: t('tabInfo.weather.subtitle'), emoji: '☁️' },
+    sell: { title: 'Sell Your Produce', subtitle: 'List crops for wholesalers', emoji: '🛒' },
   };
 
   const handleNavigate = (tab: Tab) => {
@@ -96,6 +98,7 @@ export default function FarmerDashboard() {
             <WeatherWidget />
           </div>
         )}
+        {activeTab === 'sell' && <SellProduce />}
       </main>
 
       {/* Bottom Navigation */}
