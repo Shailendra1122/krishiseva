@@ -1,4 +1,3 @@
-import { Card, CardContent } from '@/components/ui/card';
 import { Banknote, Shield, Droplets, CreditCard, Bug, Info, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -62,49 +61,47 @@ export function GovernmentSchemesPage() {
         </p>
       </div>
 
-      <Card className="bg-card/50 dark:bg-card/30 backdrop-blur-sm border-border/50">
-        <CardContent className="p-4 md:p-6">
-          <h3 className="text-lg font-semibold text-foreground mb-4">Popular Schemes</h3>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-            {schemes.map((scheme) => {
-              const Icon = scheme.icon;
-              return (
-                <div
-                  key={scheme.id}
-                  className={`${scheme.bgColor} rounded-xl p-4 text-white relative group cursor-pointer hover:scale-[1.02] transition-all duration-300 hover:shadow-lg`}
+      <div className="rounded-2xl border border-border bg-card p-5 md:p-6">
+        <h3 className="text-lg font-bold text-foreground mb-5">Popular Schemes</h3>
+        
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          {schemes.map((scheme) => {
+            const Icon = scheme.icon;
+            return (
+              <div
+                key={scheme.id}
+                className={`${scheme.bgColor} rounded-2xl p-5 text-white relative group cursor-pointer hover:scale-[1.02] transition-all duration-300 hover:shadow-lg`}
+              >
+                <a 
+                  href={scheme.link}
+                  className="absolute top-4 right-4 opacity-70 hover:opacity-100 transition-opacity"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  <a 
-                    href={scheme.link}
-                    className="absolute top-3 right-3 opacity-70 hover:opacity-100 transition-opacity"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                  
-                  <div className="flex items-center gap-2 mb-2">
-                    <Icon className="w-5 h-5" />
-                    <h4 className="font-bold text-sm md:text-base">{scheme.name}</h4>
-                  </div>
-                  
-                  <p className="text-xs md:text-sm opacity-90 mb-3 line-clamp-2">
-                    {scheme.description}
-                  </p>
-                  
-                  <Button 
-                    size="sm" 
-                    variant="secondary"
-                    className="bg-white/20 hover:bg-white/30 text-white border-0 text-xs h-7"
-                  >
-                    Learn More
-                  </Button>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+                
+                <div className="flex items-center gap-2.5 mb-3">
+                  <Icon className="w-5 h-5" />
+                  <h4 className="font-bold text-base">{scheme.name}</h4>
                 </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+                
+                <p className="text-sm opacity-90 mb-4 line-clamp-2 leading-relaxed">
+                  {scheme.description}
+                </p>
+                
+                <Button 
+                  size="sm" 
+                  variant="secondary"
+                  className="bg-white/20 hover:bg-white/30 text-white border-0 rounded-lg h-8 px-4"
+                >
+                  Learn More
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
