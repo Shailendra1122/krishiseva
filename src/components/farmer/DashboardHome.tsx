@@ -3,6 +3,8 @@ import { QuickStats } from './QuickStats';
 import { QuickActions } from './QuickActions';
 import { CropSelection } from './CropSelection';
 import { MarketPrices } from './MarketPrices';
+import { RentalServices } from './RentalServices';
+import { GovernmentSchemes } from './GovernmentSchemes';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 
 interface DashboardHomeProps {
@@ -47,6 +49,20 @@ export function DashboardHome({ onNavigate }: DashboardHomeProps) {
       <AnimatedSection animation="fade-right" delay={400}>
         <section>
           <MarketPrices />
+        </section>
+      </AnimatedSection>
+
+      {/* Equipment Rental */}
+      <AnimatedSection animation="fade-up" delay={500}>
+        <section>
+          <RentalServices />
+        </section>
+      </AnimatedSection>
+
+      {/* Government Schemes */}
+      <AnimatedSection animation="scale" delay={600}>
+        <section>
+          <GovernmentSchemes />
         </section>
       </AnimatedSection>
     </div>
