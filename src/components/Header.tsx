@@ -1,6 +1,7 @@
 import { Leaf, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LanguageSelector } from '@/components/LanguageSelector';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { useApp } from '@/contexts/AppContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 
@@ -46,6 +47,7 @@ export function Header() {
         </div>
         
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <LanguageSelector />
         </div>
       </div>
