@@ -1,102 +1,113 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { Landmark, Percent, Clock, ArrowRight, BadgeCheck, Banknote } from 'lucide-react';
+import { Banknote, Shield, Droplets, CreditCard, Bug, Info, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 
 const schemes = [
   {
     id: 1,
     name: 'PM-KISAN',
-    description: '₹6,000/year direct benefit',
-    status: 'Active',
-    deadline: 'Ongoing',
+    description: 'Income support of ₹6,000/year to small and marginal farmers',
     icon: Banknote,
-    color: 'primary',
+    bgColor: 'bg-blue-500',
+    link: '#',
   },
   {
     id: 2,
-    name: 'Crop Insurance',
-    description: 'PMFBY - Protect your crops',
-    status: 'Apply Now',
-    deadline: '15 days left',
-    icon: BadgeCheck,
-    color: 'secondary',
+    name: 'PMFBY',
+    description: 'Crop insurance scheme to protect farmers against crop losses',
+    icon: Shield,
+    bgColor: 'bg-purple-500',
+    link: '#',
   },
   {
     id: 3,
-    name: 'Kisan Credit Card',
-    description: 'Low interest farm loans',
-    status: 'Eligible',
-    deadline: 'Apply anytime',
-    icon: Landmark,
-    color: 'accent',
+    name: 'PMKSY',
+    description: 'Scheme to improve water use efficiency and expand irrigation',
+    icon: Droplets,
+    bgColor: 'bg-emerald-500',
+    link: '#',
   },
   {
     id: 4,
-    name: 'Subsidy Scheme',
-    description: 'Equipment purchase subsidy',
-    status: 'New',
-    deadline: '30 days left',
-    icon: Percent,
-    color: 'primary',
+    name: 'KCC',
+    description: 'Credit card for farmers with flexible repayment options',
+    icon: CreditCard,
+    bgColor: 'bg-amber-600',
+    link: '#',
+  },
+  {
+    id: 5,
+    name: 'NBHM',
+    description: 'Promotes beekeeping for additional income and pollination',
+    icon: Bug,
+    bgColor: 'bg-red-500',
+    link: '#',
+  },
+  {
+    id: 6,
+    name: 'Other Schemes',
+    description: 'Explore more government schemes for farmers',
+    icon: Info,
+    bgColor: 'bg-slate-600',
+    link: '#',
   },
 ];
 
 export function GovernmentSchemes() {
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between px-1">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-          🏛️ Government Schemes
+    <div className="space-y-4">
+      <div className="text-center mb-6">
+        <h2 className="text-xl md:text-2xl font-bold text-foreground mb-2">
+          Government Schemes
         </h2>
-        <Button variant="ghost" size="sm" className="text-xs text-primary hover:text-primary/80">
-          All Schemes <ArrowRight className="w-3 h-3 ml-1" />
-        </Button>
+        <p className="text-sm text-muted-foreground">
+          Ask questions about various government schemes for farmers
+        </p>
       </div>
-      
-      <div className="space-y-3">
-        {schemes.map((scheme) => {
-          const Icon = scheme.icon;
-          return (
-            <Card 
-              key={scheme.id} 
-              className="bg-card/80 dark:bg-card/60 backdrop-blur-sm border-border/50 hover:border-primary/30 transition-all duration-300 cursor-pointer hover:translate-x-1"
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center gap-4">
-                  <div className={`p-3 rounded-xl bg-${scheme.color}/10 dark:bg-${scheme.color}/20 shrink-0`}>
-                    <Icon className={`w-5 h-5 text-${scheme.color}`} />
+
+      <Card className="bg-card/50 dark:bg-card/30 backdrop-blur-sm border-border/50">
+        <CardContent className="p-4 md:p-6">
+          <h3 className="text-lg font-semibold text-foreground mb-4">Popular Schemes</h3>
+          
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+            {schemes.map((scheme) => {
+              const Icon = scheme.icon;
+              return (
+                <div
+                  key={scheme.id}
+                  className={`${scheme.bgColor} rounded-xl p-4 text-white relative group cursor-pointer hover:scale-[1.02] transition-all duration-300 hover:shadow-lg`}
+                >
+                  <a 
+                    href={scheme.link}
+                    className="absolute top-3 right-3 opacity-70 hover:opacity-100 transition-opacity"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                  
+                  <div className="flex items-center gap-2 mb-2">
+                    <Icon className="w-5 h-5" />
+                    <h4 className="font-bold text-sm md:text-base">{scheme.name}</h4>
                   </div>
                   
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold text-foreground truncate">{scheme.name}</h3>
-                      <Badge 
-                        variant="outline" 
-                        className={`text-[10px] px-1.5 py-0 ${
-                          scheme.status === 'New' 
-                            ? 'border-secondary text-secondary' 
-                            : scheme.status === 'Active'
-                            ? 'border-primary text-primary'
-                            : 'border-accent text-accent'
-                        }`}
-                      >
-                        {scheme.status}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground truncate">{scheme.description}</p>
-                  </div>
+                  <p className="text-xs md:text-sm opacity-90 mb-3 line-clamp-2">
+                    {scheme.description}
+                  </p>
                   
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground shrink-0">
-                    <Clock className="w-3 h-3" />
-                    <span>{scheme.deadline}</span>
-                  </div>
+                  <Button 
+                    size="sm" 
+                    variant="secondary"
+                    className="bg-white/20 hover:bg-white/30 text-white border-0 text-xs h-7"
+                  >
+                    Learn More
+                  </Button>
                 </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

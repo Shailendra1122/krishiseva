@@ -1,7 +1,6 @@
 import { WeatherWidget } from './WeatherWidget';
 import { QuickStats } from './QuickStats';
 import { QuickActions } from './QuickActions';
-import { CropSelection } from './CropSelection';
 import { MarketPrices } from './MarketPrices';
 import { RentalServices } from './RentalServices';
 import { GovernmentSchemes } from './GovernmentSchemes';
@@ -13,7 +12,7 @@ interface DashboardHomeProps {
 
 export function DashboardHome({ onNavigate }: DashboardHomeProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Weather - Hero Section */}
       <AnimatedSection animation="fade-up" delay={0}>
         <section>
@@ -31,38 +30,49 @@ export function DashboardHome({ onNavigate }: DashboardHomeProps) {
         </section>
       </AnimatedSection>
 
-      {/* Quick Actions */}
+      {/* Services Grid - Main Feature Section */}
       <AnimatedSection animation="scale" delay={200}>
         <section>
+          <h2 className="text-xl md:text-2xl font-bold text-foreground mb-4 text-center">
+            Farmer Services
+          </h2>
+          <p className="text-sm text-muted-foreground text-center mb-6">
+            Everything you need to manage your farm efficiently
+          </p>
           <QuickActions onNavigate={onNavigate} />
         </section>
       </AnimatedSection>
 
-      {/* Crop Selection */}
-      <AnimatedSection animation="fade-left" delay={300}>
+      {/* Equipment Rental - Full Section */}
+      <AnimatedSection animation="fade-up" delay={300}>
         <section>
-          <CropSelection />
-        </section>
-      </AnimatedSection>
-
-      {/* Market Prices */}
-      <AnimatedSection animation="fade-right" delay={400}>
-        <section>
-          <MarketPrices />
-        </section>
-      </AnimatedSection>
-
-      {/* Equipment Rental */}
-      <AnimatedSection animation="fade-up" delay={500}>
-        <section>
+          <h2 className="text-xl md:text-2xl font-bold text-foreground mb-4 text-center">
+            🚜 Equipment Rental
+          </h2>
+          <p className="text-sm text-muted-foreground text-center mb-6">
+            Rent quality farming equipment at affordable prices
+          </p>
           <RentalServices />
         </section>
       </AnimatedSection>
 
-      {/* Government Schemes */}
-      <AnimatedSection animation="scale" delay={600}>
+      {/* Government Schemes - Colorful Cards */}
+      <AnimatedSection animation="scale" delay={400}>
         <section>
           <GovernmentSchemes />
+        </section>
+      </AnimatedSection>
+
+      {/* Market Prices */}
+      <AnimatedSection animation="fade-right" delay={500}>
+        <section>
+          <h2 className="text-xl md:text-2xl font-bold text-foreground mb-4 text-center">
+            📈 Market Prices
+          </h2>
+          <p className="text-sm text-muted-foreground text-center mb-6">
+            Real-time crop prices from nearby mandis
+          </p>
+          <MarketPrices />
         </section>
       </AnimatedSection>
     </div>

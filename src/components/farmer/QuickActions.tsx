@@ -1,12 +1,16 @@
-import { Camera, Droplets, Store, Sprout, MessageCircle, BarChart3, Pill, ChevronRight } from 'lucide-react';
+import { 
+  Camera, Droplets, Store, BarChart3, Pill, 
+  Tractor, Landmark, Recycle, MessageCircle, 
+  Cloud, Calculator 
+} from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 
 interface QuickAction {
   title: string;
   description: string;
   icon: React.ElementType;
-  color: 'primary' | 'success' | 'warning' | 'accent' | 'info' | 'secondary';
+  actionLabel: string;
   onClick?: () => void;
-  badge?: string;
 }
 
 interface QuickActionsProps {
@@ -16,97 +20,87 @@ interface QuickActionsProps {
 export function QuickActions({ onNavigate }: QuickActionsProps) {
   const actions: QuickAction[] = [
     {
-      title: 'Scan Crop',
-      description: 'AI Disease Detection',
+      title: 'Crop Care',
+      description: 'Upload photos of your plants to detect diseases and get treatment advice.',
       icon: Camera,
-      color: 'primary',
+      actionLabel: 'Diagnose Now',
       onClick: () => onNavigate('disease'),
-      badge: 'AI',
     },
     {
-      title: 'Soil Check',
-      description: 'Analyze Health',
-      icon: Droplets,
-      color: 'info',
-      onClick: () => onNavigate('soil'),
-    },
-    {
-      title: 'Sell Crops',
-      description: 'Connect Buyers',
-      icon: Store,
-      color: 'success',
+      title: 'Market Analysis',
+      description: 'Check real-time crop prices in local and nearby markets to make better selling decisions.',
+      icon: BarChart3,
+      actionLabel: 'View Prices',
       onClick: () => onNavigate('market'),
     },
     {
-      title: 'Buy Meds',
-      description: 'Agri Medicines',
-      icon: Pill,
-      color: 'accent',
-      onClick: () => onNavigate('medicines'),
-      badge: 'New',
+      title: 'Weather Advisory',
+      description: 'Get hyperlocal weather forecasts and personalized crop-specific calendar advice.',
+      icon: Cloud,
+      actionLabel: 'Check Forecast',
     },
     {
-      title: 'Ask Expert',
-      description: 'Get Advice',
+      title: 'Water Footprint Calculator',
+      description: 'Calculate water requirements for your crops based on soil type, region, and environmental conditions.',
+      icon: Calculator,
+      actionLabel: 'Calculate Now',
+    },
+    {
+      title: 'Equipment Rental',
+      description: 'Rent or share farming equipment with other farmers in your area.',
+      icon: Tractor,
+      actionLabel: 'Find Equipment',
+    },
+    {
+      title: 'Government Schemes',
+      description: 'Explore various agricultural schemes, subsidies and get assistance with applications.',
+      icon: Landmark,
+      actionLabel: 'Explore Schemes',
+    },
+    {
+      title: 'Crop Waste Exchange',
+      description: 'Sell your crop waste to government biofuel programs and earn additional income.',
+      icon: Recycle,
+      actionLabel: 'Sell Waste',
+    },
+    {
+      title: 'Farmer Assistant',
+      description: 'Get instant answers to all your farming queries with our AI-powered chatbot.',
       icon: MessageCircle,
-      color: 'secondary',
-    },
-    {
-      title: 'Analytics',
-      description: 'Yield Insights',
-      icon: BarChart3,
-      color: 'warning',
-      onClick: () => onNavigate('analytics'),
+      actionLabel: 'Chat Now',
     },
   ];
 
-  const colorClasses = {
-    primary: 'bg-primary text-primary-foreground shadow-lg shadow-primary/25',
-    success: 'bg-success text-success-foreground shadow-lg shadow-success/25',
-    warning: 'bg-warning text-warning-foreground shadow-lg shadow-warning/25',
-    accent: 'bg-accent text-accent-foreground shadow-lg shadow-accent/25',
-    info: 'bg-info text-info-foreground shadow-lg shadow-info/25',
-    secondary: 'bg-secondary text-secondary-foreground shadow-lg shadow-secondary/25',
-  };
-
-  const bgHoverClasses = {
-    primary: 'hover:bg-primary/5 hover:border-primary/30',
-    success: 'hover:bg-success/5 hover:border-success/30',
-    warning: 'hover:bg-warning/5 hover:border-warning/30',
-    accent: 'hover:bg-accent/5 hover:border-accent/30',
-    info: 'hover:bg-info/5 hover:border-info/30',
-    secondary: 'hover:bg-secondary/5 hover:border-secondary/30',
-  };
-
   return (
-    <div className="card-elevated p-5 animate-fade-in">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-bold text-foreground text-lg">Quick Actions</h3>
-        <span className="text-xs text-muted-foreground">Tap to explore</span>
-      </div>
-      <div className="grid grid-cols-3 gap-3">
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         {actions.map((action, index) => {
           const Icon = action.icon;
           return (
-            <button
+            <Card 
               key={action.title}
               onClick={action.onClick}
-              className={`group relative p-4 rounded-2xl border border-border bg-card transition-all duration-300 text-center hover:scale-105 hover:shadow-lg ${bgHoverClasses[action.color]}`}
+              className="bg-card/80 dark:bg-card/40 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-300 cursor-pointer group hover:shadow-lg"
               style={{ animationDelay: `${index * 50}ms` }}
             >
-              {action.badge && (
-                <span className={`absolute -top-1.5 -right-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                  action.badge === 'AI' ? 'bg-primary text-primary-foreground' : 'bg-accent text-accent-foreground'
-                }`}>
-                  {action.badge}
+              <CardContent className="p-4 md:p-5">
+                <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                  <Icon className="w-5 h-5 md:w-6 md:h-6 text-primary" />
+                </div>
+                
+                <h3 className="font-bold text-foreground text-sm md:text-base mb-1.5">
+                  {action.title}
+                </h3>
+                
+                <p className="text-xs text-muted-foreground mb-3 line-clamp-2 md:line-clamp-3">
+                  {action.description}
+                </p>
+                
+                <span className="text-xs md:text-sm font-medium text-primary group-hover:underline">
+                  {action.actionLabel}
                 </span>
-              )}
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3 transition-all group-hover:scale-110 ${colorClasses[action.color]}`}>
-                <Icon className="h-6 w-6" />
-              </div>
-              <p className="text-sm font-semibold text-foreground mb-0.5">{action.title}</p>
-              <p className="text-[11px] text-muted-foreground leading-tight">{action.description}</p>
-            </button>
+              </CardContent>
+            </Card>
           );
         })}
       </div>
