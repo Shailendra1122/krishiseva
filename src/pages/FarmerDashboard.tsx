@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Home, Camera, Sprout, Store, ArrowLeft, BarChart3 } from 'lucide-react';
+import { Home, Camera, Sprout, Store, ArrowLeft, BarChart3, Pill } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { AssistantBot } from '@/components/AssistantBot';
 import { DashboardHome } from '@/components/farmer/DashboardHome';
@@ -7,22 +7,23 @@ import { CropUpload } from '@/components/farmer/CropUpload';
 import { SoilAnalysis } from '@/components/farmer/SoilAnalysis';
 import { MarketAccess } from '@/components/farmer/MarketAccess';
 import { Analytics } from '@/components/farmer/Analytics';
+import { MedicineMarketplace } from '@/components/farmer/MedicineMarketplace';
 import { Button } from '@/components/ui/button';
 
-type Tab = 'home' | 'disease' | 'soil' | 'market' | 'analytics';
+type Tab = 'home' | 'disease' | 'soil' | 'market' | 'analytics' | 'medicines';
 
 const tabs = [
   { id: 'home' as Tab, label: 'Home', icon: Home },
   { id: 'disease' as Tab, label: 'Scan', icon: Camera },
-  { id: 'soil' as Tab, label: 'Soil', icon: Sprout },
+  { id: 'medicines' as Tab, label: 'Meds', icon: Pill },
   { id: 'market' as Tab, label: 'Market', icon: Store },
-  { id: 'analytics' as Tab, label: 'Analytics', icon: BarChart3 },
+  { id: 'analytics' as Tab, label: 'Stats', icon: BarChart3 },
 ];
 
 export default function FarmerDashboard() {
   const [activeTab, setActiveTab] = useState<Tab>('home');
 
-  const handleNavigate = (tab: 'disease' | 'soil' | 'market' | 'analytics') => {
+  const handleNavigate = (tab: 'disease' | 'soil' | 'market' | 'analytics' | 'medicines') => {
     setActiveTab(tab);
   };
 
@@ -52,6 +53,7 @@ export default function FarmerDashboard() {
                   {activeTab === 'soil' && 'Soil Analysis'}
                   {activeTab === 'market' && 'Market Access'}
                   {activeTab === 'analytics' && 'Farm Analytics'}
+                  {activeTab === 'medicines' && 'Medicine Store'}
                 </h1>
                 <p className="text-sm text-muted-foreground">
                   {activeTab === 'home' && 'What would you like to do today?'}
@@ -59,6 +61,7 @@ export default function FarmerDashboard() {
                   {activeTab === 'soil' && 'Analyze your soil for best crops'}
                   {activeTab === 'market' && 'Connect with buyers and sell crops'}
                   {activeTab === 'analytics' && 'Insights, predictions & trends'}
+                  {activeTab === 'medicines' && 'Buy quality agri-medicines'}
                 </p>
               </div>
             </div>
@@ -69,6 +72,7 @@ export default function FarmerDashboard() {
                 {activeTab === 'soil' && '🌱'}
                 {activeTab === 'market' && '🏪'}
                 {activeTab === 'analytics' && '📊'}
+                {activeTab === 'medicines' && '💊'}
               </span>
             </div>
           </div>
@@ -78,10 +82,11 @@ export default function FarmerDashboard() {
       {/* Content */}
       <main className="container py-6 pb-24">
         {activeTab === 'home' && <DashboardHome onNavigate={handleNavigate} />}
-        {activeTab === 'disease' && <CropUpload />}
+        {activeTab === 'disease' && <CropUpload onNavigateToMedicines={() => setActiveTab('medicines')} />}
         {activeTab === 'soil' && <SoilAnalysis />}
         {activeTab === 'market' && <MarketAccess />}
         {activeTab === 'analytics' && <Analytics />}
+        {activeTab === 'medicines' && <MedicineMarketplace />}
       </main>
 
       {/* Bottom Navigation */}
