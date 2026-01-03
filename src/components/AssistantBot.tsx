@@ -62,7 +62,7 @@ export function AssistantBot() {
   return (
     <div className="floating-assistant">
       {isOpen && (
-        <div className="absolute bottom-20 right-0 w-[340px] sm:w-[380px] card-elevated overflow-hidden animate-scale-in">
+        <div className="fixed inset-0 sm:absolute sm:inset-auto sm:bottom-20 sm:right-0 w-full h-full sm:w-[380px] sm:h-auto bg-background sm:rounded-2xl card-elevated overflow-hidden animate-scale-in z-50">
           {/* Header */}
           <div className="bg-primary p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -85,7 +85,7 @@ export function AssistantBot() {
           </div>
 
           {/* Messages */}
-          <ScrollArea className="h-[300px] p-4">
+          <ScrollArea className="h-[calc(100vh-220px)] sm:h-[300px] p-4">
             <div className="space-y-4">
               {messages.map((msg) => (
                 <div
