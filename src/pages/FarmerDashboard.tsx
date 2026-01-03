@@ -1,26 +1,28 @@
 import { useState } from 'react';
-import { Home, Camera, Sprout, Store, ArrowLeft } from 'lucide-react';
+import { Home, Camera, Sprout, Store, ArrowLeft, BarChart3 } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { AssistantBot } from '@/components/AssistantBot';
 import { DashboardHome } from '@/components/farmer/DashboardHome';
 import { CropUpload } from '@/components/farmer/CropUpload';
 import { SoilAnalysis } from '@/components/farmer/SoilAnalysis';
 import { MarketAccess } from '@/components/farmer/MarketAccess';
+import { Analytics } from '@/components/farmer/Analytics';
 import { Button } from '@/components/ui/button';
 
-type Tab = 'home' | 'disease' | 'soil' | 'market';
+type Tab = 'home' | 'disease' | 'soil' | 'market' | 'analytics';
 
 const tabs = [
   { id: 'home' as Tab, label: 'Home', icon: Home },
-  { id: 'disease' as Tab, label: 'Crop Scan', icon: Camera },
+  { id: 'disease' as Tab, label: 'Scan', icon: Camera },
   { id: 'soil' as Tab, label: 'Soil', icon: Sprout },
   { id: 'market' as Tab, label: 'Market', icon: Store },
+  { id: 'analytics' as Tab, label: 'Analytics', icon: BarChart3 },
 ];
 
 export default function FarmerDashboard() {
   const [activeTab, setActiveTab] = useState<Tab>('home');
 
-  const handleNavigate = (tab: 'disease' | 'soil' | 'market') => {
+  const handleNavigate = (tab: 'disease' | 'soil' | 'market' | 'analytics') => {
     setActiveTab(tab);
   };
 
@@ -49,12 +51,14 @@ export default function FarmerDashboard() {
                   {activeTab === 'disease' && 'Crop Health Scanner'}
                   {activeTab === 'soil' && 'Soil Analysis'}
                   {activeTab === 'market' && 'Market Access'}
+                  {activeTab === 'analytics' && 'Farm Analytics'}
                 </h1>
                 <p className="text-sm text-muted-foreground">
                   {activeTab === 'home' && 'What would you like to do today?'}
                   {activeTab === 'disease' && 'Upload a photo to detect diseases'}
                   {activeTab === 'soil' && 'Analyze your soil for best crops'}
                   {activeTab === 'market' && 'Connect with buyers and sell crops'}
+                  {activeTab === 'analytics' && 'Insights, predictions & trends'}
                 </p>
               </div>
             </div>
@@ -64,6 +68,7 @@ export default function FarmerDashboard() {
                 {activeTab === 'disease' && '📷'}
                 {activeTab === 'soil' && '🌱'}
                 {activeTab === 'market' && '🏪'}
+                {activeTab === 'analytics' && '📊'}
               </span>
             </div>
           </div>
@@ -76,6 +81,7 @@ export default function FarmerDashboard() {
         {activeTab === 'disease' && <CropUpload />}
         {activeTab === 'soil' && <SoilAnalysis />}
         {activeTab === 'market' && <MarketAccess />}
+        {activeTab === 'analytics' && <Analytics />}
       </main>
 
       {/* Bottom Navigation */}
