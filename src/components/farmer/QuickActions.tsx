@@ -1,4 +1,4 @@
-import { Tractor, Landmark } from 'lucide-react';
+import { Leaf, FlaskConical } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -11,18 +11,18 @@ export function QuickActions({ onNavigate }: QuickActionsProps) {
 
   const actions = [
     {
-      titleKey: 'action.equipmentRental',
-      descriptionKey: 'action.equipmentRental.desc',
-      icon: Tractor,
-      actionLabelKey: 'action.findEquipment',
-      tab: 'rentals' as const,
+      titleKey: 'action.plantDisease',
+      descriptionKey: 'action.plantDisease.desc',
+      icon: Leaf,
+      actionLabelKey: 'action.detectDisease',
+      tab: 'disease' as const,
     },
     {
-      titleKey: 'action.govSchemes',
-      descriptionKey: 'action.govSchemes.desc',
-      icon: Landmark,
-      actionLabelKey: 'action.exploreSchemes',
-      tab: 'schemes' as const,
+      titleKey: 'action.soilAnalysis',
+      descriptionKey: 'action.soilAnalysis.desc',
+      icon: FlaskConical,
+      actionLabelKey: 'action.analyzeSoil',
+      tab: 'soil' as const,
     },
   ];
 

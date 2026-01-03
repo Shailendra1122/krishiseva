@@ -75,6 +75,12 @@ export const translations: Record<Language, Record<string, string>> = {
     'stat.dueIn': 'Due in 3 days',
     
     // Quick Actions
+    'action.plantDisease': 'Plant Disease',
+    'action.plantDisease.desc': 'Upload crop photos to detect diseases and get treatment recommendations.',
+    'action.detectDisease': 'Detect Disease',
+    'action.soilAnalysis': 'Soil Analysis',
+    'action.soilAnalysis.desc': 'Analyze your soil health and get recommendations for the best crops.',
+    'action.analyzeSoil': 'Analyze Soil',
     'action.equipmentRental': 'Equipment Rental',
     'action.equipmentRental.desc': 'Rent or share farming equipment with other farmers in your area.',
     'action.findEquipment': 'Find Equipment',
@@ -166,6 +172,12 @@ export const translations: Record<Language, Record<string, string>> = {
     'stat.dueIn': '3 दिन में',
     
     // Quick Actions
+    'action.plantDisease': 'पौधे का रोग',
+    'action.plantDisease.desc': 'रोग का पता लगाने और उपचार सिफारिशें प्राप्त करने के लिए फसल की तस्वीरें अपलोड करें।',
+    'action.detectDisease': 'रोग पहचानें',
+    'action.soilAnalysis': 'मिट्टी विश्लेषण',
+    'action.soilAnalysis.desc': 'अपनी मिट्टी के स्वास्थ्य का विश्लेषण करें और सर्वोत्तम फसलों के लिए सिफारिशें प्राप्त करें।',
+    'action.analyzeSoil': 'मिट्टी जांचें',
     'action.equipmentRental': 'उपकरण किराया',
     'action.equipmentRental.desc': 'अपने क्षेत्र के अन्य किसानों के साथ खेती के उपकरण किराए पर लें या साझा करें।',
     'action.findEquipment': 'उपकरण खोजें',
@@ -257,6 +269,12 @@ export const translations: Record<Language, Record<string, string>> = {
     'stat.dueIn': '३ दिवसांत',
     
     // Quick Actions
+    'action.plantDisease': 'पीक रोग',
+    'action.plantDisease.desc': 'रोग ओळखण्यासाठी आणि उपचार शिफारसी मिळवण्यासाठी पीक फोटो अपलोड करा.',
+    'action.detectDisease': 'रोग ओळखा',
+    'action.soilAnalysis': 'माती विश्लेषण',
+    'action.soilAnalysis.desc': 'तुमच्या मातीच्या आरोग्याचे विश्लेषण करा आणि सर्वोत्तम पिकांसाठी शिफारसी मिळवा.',
+    'action.analyzeSoil': 'माती तपासा',
     'action.equipmentRental': 'उपकरण भाडे',
     'action.equipmentRental.desc': 'तुमच्या भागातील इतर शेतकऱ्यांसोबत शेती उपकरणे भाड्याने घ्या किंवा शेअर करा.',
     'action.findEquipment': 'उपकरणे शोधा',
@@ -348,6 +366,12 @@ export const translations: Record<Language, Record<string, string>> = {
     'stat.dueIn': '3 ਦਿਨਾਂ ਵਿੱਚ',
     
     // Quick Actions
+    'action.plantDisease': 'ਪੌਦੇ ਦਾ ਰੋਗ',
+    'action.plantDisease.desc': 'ਰੋਗ ਪਛਾਣਨ ਅਤੇ ਇਲਾਜ ਸਿਫਾਰਸ਼ਾਂ ਲੈਣ ਲਈ ਫਸਲ ਦੀਆਂ ਤਸਵੀਰਾਂ ਅਪਲੋਡ ਕਰੋ।',
+    'action.detectDisease': 'ਰੋਗ ਪਛਾਣੋ',
+    'action.soilAnalysis': 'ਮਿੱਟੀ ਵਿਸ਼ਲੇਸ਼ਣ',
+    'action.soilAnalysis.desc': 'ਆਪਣੀ ਮਿੱਟੀ ਦੀ ਸਿਹਤ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਕਰੋ ਅਤੇ ਸਭ ਤੋਂ ਵਧੀਆ ਫਸਲਾਂ ਲਈ ਸਿਫਾਰਸ਼ਾਂ ਲਵੋ।',
+    'action.analyzeSoil': 'ਮਿੱਟੀ ਜਾਂਚੋ',
     'action.equipmentRental': 'ਸਾਜ਼ੋ-ਸਮਾਨ ਕਿਰਾਇਆ',
     'action.equipmentRental.desc': 'ਆਪਣੇ ਖੇਤਰ ਦੇ ਹੋਰ ਕਿਸਾਨਾਂ ਨਾਲ ਖੇਤੀ ਸਾਜ਼ੋ-ਸਮਾਨ ਕਿਰਾਏ ਤੇ ਲਓ ਜਾਂ ਸਾਂਝਾ ਕਰੋ।',
     'action.findEquipment': 'ਸਾਜ਼ੋ-ਸਮਾਨ ਲੱਭੋ',
@@ -439,6 +463,12 @@ export const translations: Record<Language, Record<string, string>> = {
     'stat.dueIn': '3 రోజుల్లో',
     
     // Quick Actions
+    'action.plantDisease': 'మొక్క వ్యాధి',
+    'action.plantDisease.desc': 'వ్యాధిని గుర్తించి చికిత్స సిఫార్సులు పొందడానికి పంట ఫోటోలు అప్‌లోడ్ చేయండి.',
+    'action.detectDisease': 'వ్యాధిని గుర్తించండి',
+    'action.soilAnalysis': 'మట్టి విశ్లేషణ',
+    'action.soilAnalysis.desc': 'మీ మట్టి ఆరోగ్యాన్ని విశ్లేషించండి మరియు ఉత్తమ పంటలకు సిఫార్సులు పొందండి.',
+    'action.analyzeSoil': 'మట్టిని పరీక్షించండి',
     'action.equipmentRental': 'పరికరాల అద్దె',
     'action.equipmentRental.desc': 'మీ ప్రాంతంలోని ఇతర రైతులతో వ్యవసాయ పరికరాలను అద్దెకు తీసుకోండి లేదా పంచుకోండి.',
     'action.findEquipment': 'పరికరాలను కనుగొనండి',
@@ -530,6 +560,12 @@ export const translations: Record<Language, Record<string, string>> = {
     'stat.dueIn': '3 நாட்களில்',
     
     // Quick Actions
+    'action.plantDisease': 'தாவர நோய்',
+    'action.plantDisease.desc': 'நோயைக் கண்டறிந்து சிகிச்சை பரிந்துரைகளைப் பெற பயிர் புகைப்படங்களை பதிவேற்றவும்.',
+    'action.detectDisease': 'நோயைக் கண்டறியவும்',
+    'action.soilAnalysis': 'மண் பகுப்பாய்வு',
+    'action.soilAnalysis.desc': 'உங்கள் மண் ஆரோக்கியத்தை பகுப்பாய்வு செய்து சிறந்த பயிர்களுக்கான பரிந்துரைகளைப் பெறுங்கள்.',
+    'action.analyzeSoil': 'மண்ணை பரிசோதிக்கவும்',
     'action.equipmentRental': 'உபகரண வாடகை',
     'action.equipmentRental.desc': 'உங்கள் பகுதியில் உள்ள மற்ற விவசாயிகளுடன் விவசாய உபகரணங்களை வாடகைக்கு எடுக்கவும் அல்லது பகிர்ந்து கொள்ளவும்.',
     'action.findEquipment': 'உபகரணங்களைக் கண்டறியவும்',
