@@ -1,4 +1,3 @@
-import { Card, CardContent } from '@/components/ui/card';
 import { Star, MapPin, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,12 +8,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import mahindraTractor from '@/assets/mahindra-tractor.jpg';
 
 const equipmentItems = [
   {
     id: 1,
     name: 'Mahindra 575 DI Tractor',
-    image: 'https://images.unsplash.com/photo-1605002829393-8c8d3a9f8a0f?w=200&h=150&fit=crop',
+    image: mahindraTractor,
     rating: 4,
     reviews: 8,
     location: 'Ghaziabad, UP',
