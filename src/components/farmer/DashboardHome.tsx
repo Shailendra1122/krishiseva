@@ -20,18 +20,8 @@ export function DashboardHome({ onNavigate }: DashboardHomeProps) {
         </section>
       </AnimatedSection>
 
-      {/* Quick Stats Grid */}
-      <AnimatedSection animation="fade-up" delay={100}>
-        <section>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
-            {t('dashboard.farmOverview')}
-          </h2>
-          <QuickStats />
-        </section>
-      </AnimatedSection>
-
       {/* Services Grid - Main Feature Section */}
-      <AnimatedSection animation="scale" delay={200}>
+      <AnimatedSection animation="scale" delay={100}>
         <section>
           <h2 className="text-xl md:text-2xl font-bold text-foreground mb-4 text-center">
             {t('dashboard.services')}
