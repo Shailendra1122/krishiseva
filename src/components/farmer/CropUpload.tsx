@@ -3,6 +3,9 @@ import { Upload, Camera, X, AlertTriangle, CheckCircle, Info, Loader2, Pill, Sho
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { DiseaseResult } from '@/types';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface MedicineSuggestion {
   name: string;
@@ -17,75 +20,12 @@ interface ExtendedDiseaseResult extends DiseaseResult {
   medicines: MedicineSuggestion[];
 }
 
-// Simulated AI results with medicine suggestions
-const mockDiseaseResults: ExtendedDiseaseResult[] = [
-  {
-    diseaseName: "Leaf Rust (Puccinia triticina)",
-    severity: 'medium',
-    confidence: 87,
-    treatment: [
-      "Apply fungicide containing propiconazole or tebuconazole",
-      "Remove heavily infected leaves",
-      "Ensure proper plant spacing for air circulation"
-    ],
-    prevention: [
-      "Use rust-resistant wheat varieties",
-      "Apply preventive fungicide before symptoms appear",
-      "Avoid excessive nitrogen fertilization"
-    ],
-    medicines: [
-      { name: 'Propiconazole 25% EC', brand: 'Tilt', dosage: '1ml/L', price: 450, icon: '🧪', organic: false },
-      { name: 'Tebuconazole 25.9% EC', brand: 'Folicur', dosage: '1.5ml/L', price: 520, icon: '💊', organic: false },
-      { name: 'Mancozeb 75% WP', brand: 'Dithane M-45', dosage: '2.5g/L', price: 350, icon: '🟤', organic: false }
-    ]
-  },
-  {
-    diseaseName: "Powdery Mildew",
-    severity: 'low',
-    confidence: 92,
-    treatment: [
-      "Apply sulfur-based fungicide",
-      "Increase air circulation around plants",
-      "Remove affected leaves carefully"
-    ],
-    prevention: [
-      "Plant resistant varieties",
-      "Avoid overhead watering",
-      "Maintain proper spacing"
-    ],
-    medicines: [
-      { name: 'Sulfur 80% WDG', brand: 'Sulfex', dosage: '2g/L', price: 180, icon: '🟡', organic: true },
-      { name: 'Neem Oil 10000 PPM', brand: 'NeemGuard', dosage: '3ml/L', price: 320, icon: '🌿', organic: true },
-      { name: 'Propiconazole 25% EC', brand: 'Tilt', dosage: '1ml/L', price: 450, icon: '🧪', organic: false }
-    ]
-  },
-  {
-    diseaseName: "Brown Spot Disease",
-    severity: 'high',
-    confidence: 78,
-    treatment: [
-      "Apply copper-based fungicide immediately",
-      "Remove and destroy infected plant parts",
-      "Avoid working with wet plants"
-    ],
-    prevention: [
-      "Use disease-free seeds",
-      "Practice crop rotation",
-      "Maintain field sanitation"
-    ],
-    medicines: [
-      { name: 'Copper Oxychloride 50% WP', brand: 'Blitox', dosage: '3g/L', price: 280, icon: '🔵', organic: true },
-      { name: 'Tebuconazole 25.9% EC', brand: 'Folicur', dosage: '1.5ml/L', price: 520, icon: '💊', organic: false },
-      { name: 'Trichoderma Viride', brand: 'BioShield', dosage: '5g/L', price: 250, icon: '🦠', organic: true }
-    ]
-  }
-];
-
 interface CropUploadProps {
   onNavigateToMedicines?: () => void;
 }
 
 export function CropUpload({ onNavigateToMedicines }: CropUploadProps) {
+  const { t } = useTranslation();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<ExtendedDiseaseResult | null>(null);
@@ -103,14 +43,35 @@ export function CropUpload({ onNavigateToMedicines }: CropUploadProps) {
     }
   };
 
-  const analyzeImage = () => {
+  const analyzeImage = async () => {
+    if (!selectedImage) return;
+    
     setIsAnalyzing(true);
-    // Simulate AI analysis
-    setTimeout(() => {
-      const randomResult = mockDiseaseResults[Math.floor(Math.random() * mockDiseaseResults.length)];
-      setResult(randomResult);
+    
+    try {
+      const { data, error } = await supabase.functions.invoke('analyze-crop', {
+        body: { imageBase64: selectedImage }
+      });
+
+      if (error) {
+        console.error('Analysis error:', error);
+        toast.error('Failed to analyze image. Please try again.');
+        return;
+      }
+
+      if (data.error) {
+        toast.error(data.error);
+        return;
+      }
+
+      setResult(data as ExtendedDiseaseResult);
+      toast.success('Analysis complete!');
+    } catch (err) {
+      console.error('Error analyzing image:', err);
+      toast.error('An error occurred. Please try again.');
+    } finally {
       setIsAnalyzing(false);
-    }, 2500);
+    }
   };
 
   const clearImage = () => {
@@ -151,7 +112,8 @@ export function CropUpload({ onNavigateToMedicines }: CropUploadProps) {
     <div className="space-y-6">
       {/* Upload Section */}
       <div className="card-elevated p-6">
-        <h2 className="text-xl font-bold text-foreground mb-4">Upload Crop Image</h2>
+        <h2 className="text-xl font-bold text-foreground mb-4">{t('tabInfo.disease.title')}</h2>
+        <p className="text-sm text-muted-foreground mb-4">{t('tabInfo.disease.subtitle')}</p>
         
         {!selectedImage ? (
           <div className="upload-zone" onClick={() => fileInputRef.current?.click()}>
@@ -332,7 +294,7 @@ export function CropUpload({ onNavigateToMedicines }: CropUploadProps) {
           {/* Actions */}
           <div className="mt-6 pt-6 border-t border-border flex gap-3">
             <Button variant="outline" onClick={clearImage} className="flex-1">
-              Scan Another
+              Analyze Another
             </Button>
             <Button variant="default" className="flex-1">
               Save Report
