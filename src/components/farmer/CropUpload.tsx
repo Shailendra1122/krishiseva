@@ -1,0 +1,261 @@
+import { useState, useRef } from 'react';
+import { Upload, Camera, X, AlertTriangle, CheckCircle, Info, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { DiseaseResult } from '@/types';
+
+// Simulated AI results
+const mockDiseaseResults: DiseaseResult[] = [
+  {
+    diseaseName: "Leaf Rust (Puccinia triticina)",
+    severity: 'medium',
+    confidence: 87,
+    treatment: [
+      "Apply fungicide containing propiconazole or tebuconazole",
+      "Remove heavily infected leaves",
+      "Ensure proper plant spacing for air circulation"
+    ],
+    prevention: [
+      "Use rust-resistant wheat varieties",
+      "Apply preventive fungicide before symptoms appear",
+      "Avoid excessive nitrogen fertilization"
+    ]
+  },
+  {
+    diseaseName: "Powdery Mildew",
+    severity: 'low',
+    confidence: 92,
+    treatment: [
+      "Apply sulfur-based fungicide",
+      "Increase air circulation around plants",
+      "Remove affected leaves carefully"
+    ],
+    prevention: [
+      "Plant resistant varieties",
+      "Avoid overhead watering",
+      "Maintain proper spacing"
+    ]
+  },
+  {
+    diseaseName: "Brown Spot Disease",
+    severity: 'high',
+    confidence: 78,
+    treatment: [
+      "Apply copper-based fungicide immediately",
+      "Remove and destroy infected plant parts",
+      "Avoid working with wet plants"
+    ],
+    prevention: [
+      "Use disease-free seeds",
+      "Practice crop rotation",
+      "Maintain field sanitation"
+    ]
+  }
+];
+
+export function CropUpload() {
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [result, setResult] = useState<DiseaseResult | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setSelectedImage(e.target?.result as string);
+        setResult(null);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const analyzeImage = () => {
+    setIsAnalyzing(true);
+    // Simulate AI analysis
+    setTimeout(() => {
+      const randomResult = mockDiseaseResults[Math.floor(Math.random() * mockDiseaseResults.length)];
+      setResult(randomResult);
+      setIsAnalyzing(false);
+    }, 2500);
+  };
+
+  const clearImage = () => {
+    setSelectedImage(null);
+    setResult(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const getSeverityConfig = (severity: DiseaseResult['severity']) => {
+    switch (severity) {
+      case 'low':
+        return { 
+          class: 'status-low', 
+          icon: CheckCircle, 
+          label: 'Low Severity',
+          bg: 'bg-success/10'
+        };
+      case 'medium':
+        return { 
+          class: 'status-medium', 
+          icon: Info, 
+          label: 'Medium Severity',
+          bg: 'bg-warning/10'
+        };
+      case 'high':
+        return { 
+          class: 'status-high', 
+          icon: AlertTriangle, 
+          label: 'High Severity',
+          bg: 'bg-destructive/10'
+        };
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Upload Section */}
+      <div className="card-elevated p-6">
+        <h2 className="text-xl font-bold text-foreground mb-4">Upload Crop Image</h2>
+        
+        {!selectedImage ? (
+          <div className="upload-zone" onClick={() => fileInputRef.current?.click()}>
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleImageSelect}
+              accept="image/*"
+              className="hidden"
+            />
+            <div className="space-y-4">
+              <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto">
+                <Upload className="h-10 w-10 text-primary" />
+              </div>
+              <div>
+                <p className="text-lg font-semibold text-foreground">Tap to upload photo</p>
+                <p className="text-sm text-muted-foreground mt-1">Take a clear photo of the affected crop area</p>
+              </div>
+              <div className="flex items-center justify-center gap-4">
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Camera className="h-4 w-4" />
+                  Camera
+                </Button>
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Upload className="h-4 w-4" />
+                  Gallery
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="relative rounded-2xl overflow-hidden">
+              <img 
+                src={selectedImage} 
+                alt="Selected crop" 
+                className="w-full h-64 object-cover"
+              />
+              <button
+                onClick={clearImage}
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-background/90 backdrop-blur flex items-center justify-center shadow-lg hover:bg-background transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            
+            {!result && (
+              <Button 
+                onClick={analyzeImage} 
+                disabled={isAnalyzing}
+                className="w-full"
+                size="lg"
+              >
+                {isAnalyzing ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Analyzing with AI...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle className="h-5 w-5" />
+                    Analyze Crop Health
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Results Section */}
+      {result && (
+        <div className="card-elevated p-6 animate-slide-up">
+          <div className="flex items-start justify-between mb-6">
+            <div>
+              <h3 className="text-lg font-bold text-foreground">{result.diseaseName}</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                AI Confidence: {result.confidence}%
+              </p>
+            </div>
+            {(() => {
+              const config = getSeverityConfig(result.severity);
+              const Icon = config.icon;
+              return (
+                <span className={`status-badge ${config.class}`}>
+                  <Icon className="h-4 w-4" />
+                  {config.label}
+                </span>
+              );
+            })()}
+          </div>
+
+          {/* Treatment */}
+          <div className="mb-6">
+            <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+              <span className="w-6 h-6 rounded bg-destructive/10 text-destructive flex items-center justify-center text-sm">💊</span>
+              Treatment
+            </h4>
+            <ul className="space-y-2">
+              {result.treatment.map((item, i) => (
+                <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                  <span className="w-5 h-5 rounded-full bg-muted flex items-center justify-center shrink-0 mt-0.5 text-xs font-medium">
+                    {i + 1}
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Prevention */}
+          <div>
+            <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+              <span className="w-6 h-6 rounded bg-success/10 text-success flex items-center justify-center text-sm">🛡️</span>
+              Prevention Tips
+            </h4>
+            <ul className="space-y-2">
+              {result.prevention.map((item, i) => (
+                <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                  <CheckCircle className="h-4 w-4 text-success shrink-0 mt-0.5" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Actions */}
+          <div className="mt-6 pt-6 border-t border-border flex gap-3">
+            <Button variant="outline" onClick={clearImage} className="flex-1">
+              Scan Another
+            </Button>
+            <Button variant="default" className="flex-1">
+              Save Report
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
