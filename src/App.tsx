@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AppProvider } from "@/contexts/AppContext";
 import Index from "./pages/Index";
+import Auth from "./pages/Auth";
 import FarmerDashboard from "./pages/FarmerDashboard";
 import WholesalerDashboard from "./pages/WholesalerDashboard";
 import NotFound from "./pages/NotFound";
@@ -22,6 +23,7 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/auth" element={<Auth />} />
               <Route path="/farmer" element={<FarmerDashboard />} />
               <Route path="/wholesaler" element={<WholesalerDashboard />} />
               <Route path="*" element={<NotFound />} />
