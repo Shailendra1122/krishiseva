@@ -3,6 +3,7 @@ import { QuickStats } from './QuickStats';
 import { QuickActions } from './QuickActions';
 import { CropSelection } from './CropSelection';
 import { MarketPrices } from './MarketPrices';
+import { AnimatedSection } from '@/components/ui/AnimatedSection';
 
 interface DashboardHomeProps {
   onNavigate: (tab: 'disease' | 'soil' | 'market' | 'analytics' | 'medicines') => void;
@@ -12,32 +13,42 @@ export function DashboardHome({ onNavigate }: DashboardHomeProps) {
   return (
     <div className="space-y-6">
       {/* Weather - Hero Section */}
-      <section>
-        <WeatherWidget />
-      </section>
+      <AnimatedSection animation="fade-up" delay={0}>
+        <section>
+          <WeatherWidget />
+        </section>
+      </AnimatedSection>
 
       {/* Quick Stats Grid */}
-      <section>
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
-          📊 Farm Overview
-        </h2>
-        <QuickStats />
-      </section>
+      <AnimatedSection animation="fade-up" delay={100}>
+        <section>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
+            📊 Farm Overview
+          </h2>
+          <QuickStats />
+        </section>
+      </AnimatedSection>
 
       {/* Quick Actions */}
-      <section>
-        <QuickActions onNavigate={onNavigate} />
-      </section>
+      <AnimatedSection animation="scale" delay={200}>
+        <section>
+          <QuickActions onNavigate={onNavigate} />
+        </section>
+      </AnimatedSection>
 
       {/* Crop Selection */}
-      <section>
-        <CropSelection />
-      </section>
+      <AnimatedSection animation="fade-left" delay={300}>
+        <section>
+          <CropSelection />
+        </section>
+      </AnimatedSection>
 
       {/* Market Prices */}
-      <section>
-        <MarketPrices />
-      </section>
+      <AnimatedSection animation="fade-right" delay={400}>
+        <section>
+          <MarketPrices />
+        </section>
+      </AnimatedSection>
     </div>
   );
 }
