@@ -1,4 +1,17 @@
-import { Cloud, Sun, Droplets, Wind, ThermometerSun, CloudRain } from 'lucide-react';
+import { Cloud, Sun, Droplets, Wind, ThermometerSun, CloudRain, Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+
+interface WeatherData {
+  city: string;
+  country: string;
+  temperature: number;
+  feelsLike: number;
+  humidity: number;
+  description: string;
+  icon: string;
+  windSpeed: number;
+}
 
 const forecastDays = [
   { day: 'Today', icon: Sun, temp: 32, condition: 'Sunny', isToday: true },
@@ -9,26 +22,106 @@ const forecastDays = [
 ];
 
 export function WeatherWidget() {
+  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchWeather() {
+      try {
+        setLoading(true);
+        setError(null);
+
+        // Try to get user's location
+        let lat: number | undefined;
+        let lon: number | undefined;
+
+        if (navigator.geolocation) {
+          try {
+            const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+              navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+            });
+            lat = position.coords.latitude;
+            lon = position.coords.longitude;
+          } catch {
+            console.log('Geolocation not available, using default location');
+          }
+        }
+
+        const { data, error: fnError } = await supabase.functions.invoke('get-weather', {
+          body: lat && lon ? { lat, lon } : { city: 'Ludhiana,IN' }
+        });
+
+        if (fnError) throw fnError;
+        if (data.error) throw new Error(data.error);
+
+        setWeather(data);
+        
+        // Update forecast with real temp for today
+        if (data.temperature) {
+          forecastDays[0].temp = data.temperature;
+        }
+      } catch (err) {
+        console.error('Failed to fetch weather:', err);
+        setError('Could not load weather');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchWeather();
+  }, []);
+
+  const getWeatherIcon = (iconCode?: string) => {
+    if (!iconCode) return Sun;
+    if (iconCode.includes('01')) return Sun;
+    if (iconCode.includes('02') || iconCode.includes('03') || iconCode.includes('04')) return Cloud;
+    if (iconCode.includes('09') || iconCode.includes('10')) return CloudRain;
+    return Sun;
+  };
+
+  const getFarmingCondition = (temp?: number, description?: string) => {
+    if (!temp) return { text: 'Loading...', emoji: '⏳' };
+    if (temp > 35) return { text: 'Too hot - water crops', emoji: '🌡️' };
+    if (temp < 15) return { text: 'Cold weather alert', emoji: '❄️' };
+    if (description?.includes('rain')) return { text: 'Rain expected', emoji: '🌧️' };
+    return { text: 'Perfect for farming', emoji: '☀️' };
+  };
+
+  const WeatherIcon = weather ? getWeatherIcon(weather.icon) : Sun;
+  const condition = getFarmingCondition(weather?.temperature, weather?.description);
+
   return (
     <div className="card-elevated overflow-hidden animate-fade-in">
       {/* Hero Weather Section */}
       <div className="relative bg-gradient-to-br from-warning/20 via-warning/10 to-transparent p-6">
         <div className="absolute top-4 right-4 w-20 h-20 rounded-full bg-warning/20 flex items-center justify-center animate-pulse-soft">
-          <Sun className="h-12 w-12 text-warning drop-shadow-lg" />
+          {loading ? (
+            <Loader2 className="h-12 w-12 text-warning animate-spin" />
+          ) : (
+            <WeatherIcon className="h-12 w-12 text-warning drop-shadow-lg" />
+          )}
         </div>
         
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-medium text-warning bg-warning/20 px-2 py-0.5 rounded-full">
-              ☀️ Perfect for farming
+              {condition.emoji} {condition.text}
             </span>
           </div>
-          <p className="text-sm text-muted-foreground mb-2">📍 Ludhiana, Punjab</p>
+          <p className="text-sm text-muted-foreground mb-2">
+            📍 {weather?.city || 'Loading...'}{weather?.country ? `, ${weather.country}` : ''}
+          </p>
           
           <div className="flex items-baseline gap-2">
-            <span className="text-5xl font-extrabold text-foreground tracking-tight">32°</span>
-            <span className="text-lg text-muted-foreground">Sunny</span>
+            <span className="text-5xl font-extrabold text-foreground tracking-tight">
+              {loading ? '--' : `${weather?.temperature || 0}°`}
+            </span>
+            <span className="text-lg text-muted-foreground capitalize">
+              {weather?.description || 'Loading...'}
+            </span>
           </div>
+          {error && <p className="text-xs text-destructive mt-2">{error}</p>}
         </div>
       </div>
 
@@ -37,17 +130,17 @@ export function WeatherWidget() {
         <div className="grid grid-cols-3 gap-4 mb-5">
           <div className="text-center p-3 rounded-xl bg-info/5 border border-info/10">
             <Droplets className="h-5 w-5 text-info mx-auto mb-1" />
-            <p className="text-lg font-bold text-foreground">65%</p>
+            <p className="text-lg font-bold text-foreground">{weather?.humidity || '--'}%</p>
             <p className="text-xs text-muted-foreground">Humidity</p>
           </div>
           <div className="text-center p-3 rounded-xl bg-muted/50 border border-border">
             <Wind className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
-            <p className="text-lg font-bold text-foreground">12</p>
+            <p className="text-lg font-bold text-foreground">{weather?.windSpeed ? Math.round(weather.windSpeed * 3.6) : '--'}</p>
             <p className="text-xs text-muted-foreground">km/h Wind</p>
           </div>
           <div className="text-center p-3 rounded-xl bg-accent/5 border border-accent/10">
             <ThermometerSun className="h-5 w-5 text-accent mx-auto mb-1" />
-            <p className="text-lg font-bold text-foreground">34°</p>
+            <p className="text-lg font-bold text-foreground">{weather?.feelsLike || '--'}°</p>
             <p className="text-xs text-muted-foreground">Feels Like</p>
           </div>
         </div>
