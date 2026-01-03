@@ -1,12 +1,11 @@
-import { useState, useRef } from 'react';
-import { Upload, Droplets, FlaskConical, Leaf, Gauge, Camera, Loader2, Sprout, Calendar, Lightbulb, X, ArrowLeft, FileText, Pill, TestTube, Beaker } from 'lucide-react';
+import { useState } from 'react';
+import { Droplets, FlaskConical, Leaf, Gauge, Loader2, Sprout, Calendar, Lightbulb, ArrowLeft, Pill, TestTube, Beaker } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { useTranslation } from '@/hooks/useTranslation';
 
 interface SoilMetrics {
   moisture: number;
@@ -32,12 +31,8 @@ interface NutrientInputs {
   ph: string;
 }
 
-type AnalysisMethod = 'select' | 'image' | 'nutrients';
-
 export function SoilAnalysis() {
-  const { t } = useTranslation();
-  const [step, setStep] = useState<AnalysisMethod>('select');
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [showResults, setShowResults] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [metrics, setMetrics] = useState<SoilMetrics | null>(null);
   const [nutrientInputs, setNutrientInputs] = useState<NutrientInputs>({
@@ -46,50 +41,6 @@ export function SoilAnalysis() {
     potassium: '',
     ph: ''
   });
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setSelectedImage(e.target?.result as string);
-        setMetrics(null);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const analyzeSoilImage = async () => {
-    if (!selectedImage) return;
-    
-    setIsAnalyzing(true);
-    
-    try {
-      const { data, error } = await supabase.functions.invoke('analyze-soil', {
-        body: { imageBase64: selectedImage }
-      });
-
-      if (error) {
-        console.error('Analysis error:', error);
-        toast.error('Failed to analyze soil. Please try again.');
-        return;
-      }
-
-      if (data.error) {
-        toast.error(data.error);
-        return;
-      }
-
-      setMetrics(data as SoilMetrics);
-      toast.success('Soil analysis complete!');
-    } catch (err) {
-      console.error('Error analyzing soil:', err);
-      toast.error('An error occurred. Please try again.');
-    } finally {
-      setIsAnalyzing(false);
-    }
-  };
 
   const analyzeSoilNutrients = async () => {
     const { nitrogen, phosphorus, potassium, ph } = nutrientInputs;
@@ -130,6 +81,7 @@ export function SoilAnalysis() {
         phosphorus: parseFloat(phosphorus),
         potassium: parseFloat(potassium),
       });
+      setShowResults(true);
       toast.success('Soil analysis complete!');
     } catch (err) {
       console.error('Error analyzing soil:', err);
@@ -140,18 +92,9 @@ export function SoilAnalysis() {
   };
 
   const handleBack = () => {
-    setStep('select');
-    setSelectedImage(null);
+    setShowResults(false);
     setMetrics(null);
     setNutrientInputs({ nitrogen: '', phosphorus: '', potassium: '', ph: '' });
-  };
-
-  const clearImage = () => {
-    setSelectedImage(null);
-    setMetrics(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
   };
 
   const getFertilityColor = (fertility: string) => {
@@ -162,82 +105,10 @@ export function SoilAnalysis() {
     }
   };
 
-  // Step 1: Select Analysis Method
-  if (step === 'select') {
+  // Nutrient Input Form
+  if (!showResults) {
     return (
       <div className="space-y-6">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-foreground mb-2">Soil Nutrient Analysis</h2>
-          <p className="text-muted-foreground">Choose how you want to analyze your soil</p>
-        </div>
-
-        <div className="grid gap-4">
-          {/* Upload Soil Image Option */}
-          <button
-            onClick={() => setStep('image')}
-            className="card-elevated p-6 text-left hover:border-primary/50 transition-all group"
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Camera className="h-7 w-7 text-primary" />
-              </div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-foreground text-lg mb-1">Upload Soil Image</h3>
-                <p className="text-sm text-muted-foreground">
-                  Take a photo of your soil and our AI will analyze its properties
-                </p>
-              </div>
-            </div>
-          </button>
-
-          {/* Enter Nutrient Values Option */}
-          <button
-            onClick={() => setStep('nutrients')}
-            className="card-elevated p-6 text-left hover:border-primary/50 transition-all group"
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent/20 to-accent/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <FileText className="h-7 w-7 text-accent" />
-              </div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-foreground text-lg mb-1">Enter Soil Test Data</h3>
-                <p className="text-sm text-muted-foreground">
-                  Input N-P-K values from your soil test report for AI analysis
-                </p>
-              </div>
-            </div>
-          </button>
-        </div>
-
-        {/* Info Card */}
-        <div className="p-4 rounded-xl bg-info/10 border border-info/20">
-          <div className="flex gap-3">
-            <FlaskConical className="h-5 w-5 text-info shrink-0 mt-0.5" />
-            <div>
-              <p className="text-sm font-medium text-foreground mb-1">Get Recommendations</p>
-              <p className="text-xs text-muted-foreground">
-                Receive crop suggestions, fertilizer recommendations, and soil improvement tips based on your analysis
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Step 2a: Nutrient Input Form
-  if (step === 'nutrients' && !metrics) {
-    return (
-      <div className="space-y-6">
-        <Button 
-          variant="ghost" 
-          onClick={handleBack}
-          className="gap-2 text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to options
-        </Button>
-
         <div className="card-elevated p-6">
           <div className="text-center mb-6">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent/20 to-accent/10 flex items-center justify-center mx-auto mb-4">
@@ -335,93 +206,24 @@ export function SoilAnalysis() {
             )}
           </Button>
         </div>
-      </div>
-    );
-  }
 
-  // Step 2b: Image Upload
-  if (step === 'image' && !metrics) {
-    return (
-      <div className="space-y-6">
-        <Button 
-          variant="ghost" 
-          onClick={handleBack}
-          className="gap-2 text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to options
-        </Button>
-
-        <div className="card-elevated p-6">
-          <h2 className="text-xl font-bold text-foreground mb-4">{t('tabInfo.soil.title')}</h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            {t('tabInfo.soil.subtitle')}
-          </p>
-
-          {!selectedImage ? (
-            <div 
-              className="upload-zone cursor-pointer" 
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleImageSelect}
-                accept="image/*"
-                className="hidden"
-              />
-              <div className="space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-accent/10 flex items-center justify-center mx-auto">
-                  <Upload className="h-8 w-8 text-accent" />
-                </div>
-                <div>
-                  <p className="font-semibold text-foreground">Upload Soil Image</p>
-                  <p className="text-sm text-muted-foreground">Take a clear photo of your field soil</p>
-                </div>
-                <div className="flex items-center justify-center gap-3">
-                  <Button variant="outline" size="sm" className="gap-2">
-                    <Camera className="h-4 w-4" />
-                    Camera
-                  </Button>
-                  <Button variant="outline" size="sm" className="gap-2">
-                    <Upload className="h-4 w-4" />
-                    Gallery
-                  </Button>
-                </div>
-              </div>
+        {/* Info Card */}
+        <div className="p-4 rounded-xl bg-info/10 border border-info/20">
+          <div className="flex gap-3">
+            <FlaskConical className="h-5 w-5 text-info shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium text-foreground mb-1">Get Recommendations</p>
+              <p className="text-xs text-muted-foreground">
+                Receive crop suggestions, fertilizer recommendations, and soil improvement tips based on your analysis
+              </p>
             </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="relative rounded-2xl overflow-hidden">
-                <img src={selectedImage} alt="Soil" className="w-full h-48 object-cover" />
-                <button
-                  onClick={clearImage}
-                  className="absolute top-3 right-3 w-10 h-10 rounded-full bg-background/90 backdrop-blur flex items-center justify-center shadow-lg hover:bg-background transition-colors"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <Button onClick={analyzeSoilImage} disabled={isAnalyzing} className="w-full" size="lg">
-                {isAnalyzing ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    Analyzing Soil with AI...
-                  </>
-                ) : (
-                  <>
-                    <FlaskConical className="h-5 w-5" />
-                    Analyze Soil
-                  </>
-                )}
-              </Button>
-            </div>
-          )}
+          </div>
         </div>
       </div>
     );
   }
 
-  // Step 3: Results Display
+  // Results Display
   const recommendedCrops = metrics?.recommendedCrops || [
     { name: 'Wheat', suitability: 95, icon: '🌾' },
     { name: 'Rice', suitability: 88, icon: '🌾' },
@@ -459,7 +261,7 @@ export function SoilAnalysis() {
         New Analysis
       </Button>
 
-      {/* NPK Values Display (if from nutrient input) */}
+      {/* NPK Values Display */}
       {metrics?.nitrogen !== undefined && (
         <div className="card-elevated p-5 animate-slide-up">
           <h3 className="font-semibold text-foreground mb-4">Your Soil Test Values</h3>
