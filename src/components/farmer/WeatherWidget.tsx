@@ -133,29 +133,31 @@ export function WeatherWidget() {
           )}
         </div>
         
-        <div className="relative z-10">
-          <div className="flex items-center justify-between mb-1">
+        <div className="relative z-10 max-w-[65%]">
+          <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-medium text-warning bg-warning/20 px-2 py-0.5 rounded-full">
               {condition.emoji} {condition.text}
             </span>
+          </div>
+          <div className="flex items-center gap-2 mb-2">
+            <p className="text-sm text-muted-foreground">
+              📍 {weather?.city || 'Loading...'}{weather?.country ? `, ${weather.country}` : ''}
+            </p>
             <Button 
-              variant="outline" 
+              variant="ghost" 
               size="sm" 
               onClick={handleGetLiveLocation}
               disabled={locationLoading}
-              className="gap-1.5 text-xs h-7"
+              className="gap-1 text-xs h-6 px-2 text-primary hover:text-primary"
             >
               {locationLoading ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
               ) : (
                 <MapPin className="h-3 w-3" />
               )}
-              Live Location
+              Use GPS
             </Button>
           </div>
-          <p className="text-sm text-muted-foreground mb-2">
-            📍 {weather?.city || 'Loading...'}{weather?.country ? `, ${weather.country}` : ''}
-          </p>
           
           <div className="flex items-baseline gap-2">
             <span className="text-5xl font-extrabold text-foreground tracking-tight">
