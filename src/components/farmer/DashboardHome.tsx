@@ -5,7 +5,7 @@ import { CropSelection } from './CropSelection';
 import { MarketPrices } from './MarketPrices';
 
 interface DashboardHomeProps {
-  onNavigate: (tab: 'disease' | 'soil' | 'market') => void;
+  onNavigate: (tab: 'disease' | 'soil' | 'market' | 'analytics') => void;
 }
 
 export function DashboardHome({ onNavigate }: DashboardHomeProps) {

@@ -1,4 +1,4 @@
-import { Camera, Droplets, Store, Sprout, MessageCircle, Bell } from 'lucide-react';
+import { Camera, Droplets, Store, Sprout, MessageCircle, BarChart3 } from 'lucide-react';
 
 interface QuickAction {
   title: string;
@@ -9,7 +9,7 @@ interface QuickAction {
 }
 
 interface QuickActionsProps {
-  onNavigate: (tab: 'disease' | 'soil' | 'market') => void;
+  onNavigate: (tab: 'disease' | 'soil' | 'market' | 'analytics') => void;
 }
 
 export function QuickActions({ onNavigate }: QuickActionsProps) {
@@ -48,10 +48,11 @@ export function QuickActions({ onNavigate }: QuickActionsProps) {
       color: 'accent',
     },
     {
-      title: 'Alerts',
-      description: '2 new alerts',
-      icon: Bell,
+      title: 'Analytics',
+      description: 'Yield & trends',
+      icon: BarChart3,
       color: 'warning',
+      onClick: () => onNavigate('analytics'),
     },
   ];
 
