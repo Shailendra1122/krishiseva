@@ -14,7 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      crop_listings: {
+        Row: {
+          created_at: string
+          crop_type: string
+          farmer_name: string
+          farmer_phone: string | null
+          health_status: string
+          id: string
+          is_active: boolean
+          location: string
+          price_per_unit: number | null
+          quantity: number
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          crop_type: string
+          farmer_name: string
+          farmer_phone?: string | null
+          health_status?: string
+          id?: string
+          is_active?: boolean
+          location: string
+          price_per_unit?: number | null
+          quantity: number
+          unit?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          crop_type?: string
+          farmer_name?: string
+          farmer_phone?: string | null
+          health_status?: string
+          id?: string
+          is_active?: boolean
+          location?: string
+          price_per_unit?: number | null
+          quantity?: number
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
