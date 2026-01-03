@@ -1,49 +1,15 @@
 import { Leaf, TrendingUp, AlertTriangle, Calendar, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface StatCard {
-  title: string;
-  value: string;
-  subtitle: string;
+  titleKey: string;
+  valueKey: string;
+  subtitleKey: string;
   icon: React.ElementType;
   color: 'success' | 'warning' | 'info' | 'accent';
   trend?: 'up' | 'down';
   trendValue?: string;
 }
-
-const stats: StatCard[] = [
-  {
-    title: 'Crop Health',
-    value: 'Good',
-    subtitle: 'Last checked 2 days ago',
-    icon: Leaf,
-    color: 'success',
-    trend: 'up',
-    trendValue: '12%',
-  },
-  {
-    title: 'Market Trend',
-    value: '+5.2%',
-    subtitle: 'Wheat price increase',
-    icon: TrendingUp,
-    color: 'info',
-    trend: 'up',
-    trendValue: '₹45',
-  },
-  {
-    title: 'Alerts',
-    value: '2',
-    subtitle: 'Weather warnings',
-    icon: AlertTriangle,
-    color: 'warning',
-  },
-  {
-    title: 'Next Task',
-    value: 'Fertilizer',
-    subtitle: 'Due in 3 days',
-    icon: Calendar,
-    color: 'accent',
-  },
-];
 
 const colorClasses = {
   success: 'bg-success/10 text-success border-success/20',
@@ -67,13 +33,59 @@ const valueColors = {
 };
 
 export function QuickStats() {
+  const { t } = useTranslation();
+
+  const stats: StatCard[] = [
+    {
+      titleKey: 'stat.cropHealth',
+      valueKey: 'stat.good',
+      subtitleKey: 'stat.lastChecked',
+      icon: Leaf,
+      color: 'success',
+      trend: 'up',
+      trendValue: '12%',
+    },
+    {
+      titleKey: 'stat.marketTrend',
+      valueKey: '+5.2%',
+      subtitleKey: 'stat.priceIncrease',
+      icon: TrendingUp,
+      color: 'info',
+      trend: 'up',
+      trendValue: '₹45',
+    },
+    {
+      titleKey: 'stat.alerts',
+      valueKey: '2',
+      subtitleKey: 'stat.weatherWarnings',
+      icon: AlertTriangle,
+      color: 'warning',
+    },
+    {
+      titleKey: 'stat.nextTask',
+      valueKey: 'stat.fertilizer',
+      subtitleKey: 'stat.dueIn',
+      icon: Calendar,
+      color: 'accent',
+    },
+  ];
+
+  const getValue = (key: string) => {
+    // Check if it's a translation key or a direct value
+    if (key.startsWith('stat.') || key.startsWith('+')) {
+      const translated = t(key);
+      return translated === key ? key : translated;
+    }
+    return key;
+  };
+
   return (
     <div className="grid grid-cols-2 gap-4">
       {stats.map((stat, index) => {
         const Icon = stat.icon;
         return (
           <div 
-            key={stat.title} 
+            key={stat.titleKey} 
             className={`card-elevated overflow-hidden group hover:scale-[1.02] transition-all duration-300 animate-fade-in`}
             style={{ animationDelay: `${index * 100}ms` }}
           >
@@ -95,9 +107,9 @@ export function QuickStats() {
                   </div>
                 )}
               </div>
-              <p className={`text-2xl font-extrabold ${valueColors[stat.color]} mb-0.5`}>{stat.value}</p>
-              <p className="text-sm font-semibold text-foreground">{stat.title}</p>
-              <p className="text-xs text-muted-foreground mt-1">{stat.subtitle}</p>
+              <p className={`text-2xl font-extrabold ${valueColors[stat.color]} mb-0.5`}>{getValue(stat.valueKey)}</p>
+              <p className="text-sm font-semibold text-foreground">{t(stat.titleKey)}</p>
+              <p className="text-xs text-muted-foreground mt-1">{t(stat.subtitleKey)}</p>
             </div>
           </div>
         );

@@ -1,24 +1,27 @@
 import { Tractor, Landmark } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface QuickActionsProps {
   onNavigate: (tab: 'disease' | 'soil' | 'market' | 'analytics' | 'medicines' | 'rentals' | 'schemes' | 'weather') => void;
 }
 
 export function QuickActions({ onNavigate }: QuickActionsProps) {
+  const { t } = useTranslation();
+
   const actions = [
     {
-      title: 'Equipment Rental',
-      description: 'Rent or share farming equipment with other farmers in your area.',
+      titleKey: 'action.equipmentRental',
+      descriptionKey: 'action.equipmentRental.desc',
       icon: Tractor,
-      actionLabel: 'Find Equipment',
+      actionLabelKey: 'action.findEquipment',
       tab: 'rentals' as const,
     },
     {
-      title: 'Government Schemes',
-      description: 'Explore various agricultural schemes, subsidies and get assistance with applications.',
+      titleKey: 'action.govSchemes',
+      descriptionKey: 'action.govSchemes.desc',
       icon: Landmark,
-      actionLabel: 'Explore Schemes',
+      actionLabelKey: 'action.exploreSchemes',
       tab: 'schemes' as const,
     },
   ];
@@ -29,7 +32,7 @@ export function QuickActions({ onNavigate }: QuickActionsProps) {
         const Icon = action.icon;
         return (
           <Card 
-            key={action.title}
+            key={action.titleKey}
             onClick={() => onNavigate(action.tab)}
             className="bg-card/80 dark:bg-card/40 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-300 cursor-pointer group hover:shadow-lg"
           >
@@ -39,15 +42,15 @@ export function QuickActions({ onNavigate }: QuickActionsProps) {
               </div>
               
               <h3 className="font-bold text-foreground text-base md:text-lg mb-2">
-                {action.title}
+                {t(action.titleKey)}
               </h3>
               
               <p className="text-sm text-muted-foreground mb-4">
-                {action.description}
+                {t(action.descriptionKey)}
               </p>
               
               <span className="text-sm font-medium text-primary group-hover:underline">
-                {action.actionLabel}
+                {t(action.actionLabelKey)}
               </span>
             </CardContent>
           </Card>
