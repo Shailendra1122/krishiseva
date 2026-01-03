@@ -1,6 +1,7 @@
-import { Cloud, Sun, Droplets, Wind, ThermometerSun, CloudRain, Loader2 } from 'lucide-react';
+import { Cloud, Sun, Droplets, Wind, ThermometerSun, CloudRain, Loader2, MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
 
 interface WeatherData {
   city: string;
@@ -25,51 +26,80 @@ export function WeatherWidget() {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [locationLoading, setLocationLoading] = useState(false);
 
-  useEffect(() => {
-    async function fetchWeather() {
-      try {
-        setLoading(true);
-        setError(null);
+  const fetchWeatherByCoords = async (lat: number, lon: number) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke('get-weather', {
+        body: { lat, lon }
+      });
 
-        // Try to get user's location
-        let lat: number | undefined;
-        let lon: number | undefined;
+      if (fnError) throw fnError;
+      if (data.error) throw new Error(data.error);
 
-        if (navigator.geolocation) {
-          try {
-            const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-              navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
-            });
-            lat = position.coords.latitude;
-            lon = position.coords.longitude;
-          } catch {
-            console.log('Geolocation not available, using default location');
-          }
-        }
-
-        const { data, error: fnError } = await supabase.functions.invoke('get-weather', {
-          body: lat && lon ? { lat, lon } : { city: 'Ludhiana,IN' }
-        });
-
-        if (fnError) throw fnError;
-        if (data.error) throw new Error(data.error);
-
-        setWeather(data);
-        
-        // Update forecast with real temp for today
-        if (data.temperature) {
-          forecastDays[0].temp = data.temperature;
-        }
-      } catch (err) {
-        console.error('Failed to fetch weather:', err);
-        setError('Could not load weather');
-      } finally {
-        setLoading(false);
+      setWeather(data);
+      if (data.temperature) {
+        forecastDays[0].temp = data.temperature;
       }
+    } catch (err) {
+      console.error('Failed to fetch weather:', err);
+      setError('Could not load weather');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchWeatherByCity = async (city: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke('get-weather', {
+        body: { city }
+      });
+
+      if (fnError) throw fnError;
+      if (data.error) throw new Error(data.error);
+
+      setWeather(data);
+      if (data.temperature) {
+        forecastDays[0].temp = data.temperature;
+      }
+    } catch (err) {
+      console.error('Failed to fetch weather:', err);
+      setError('Could not load weather');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGetLiveLocation = async () => {
+    if (!navigator.geolocation) {
+      setError('Geolocation not supported');
+      return;
     }
 
-    fetchWeather();
+    setLocationLoading(true);
+    try {
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, { 
+          timeout: 10000,
+          enableHighAccuracy: true 
+        });
+      });
+      await fetchWeatherByCoords(position.coords.latitude, position.coords.longitude);
+    } catch (err) {
+      console.error('Location error:', err);
+      setError('Could not get location');
+    } finally {
+      setLocationLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // Load default city on mount
+    fetchWeatherByCity('Delhi,IN');
   }, []);
 
   const getWeatherIcon = (iconCode?: string) => {
@@ -104,10 +134,24 @@ export function WeatherWidget() {
         </div>
         
         <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-medium text-warning bg-warning/20 px-2 py-0.5 rounded-full">
               {condition.emoji} {condition.text}
             </span>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleGetLiveLocation}
+              disabled={locationLoading}
+              className="gap-1.5 text-xs h-7"
+            >
+              {locationLoading ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <MapPin className="h-3 w-3" />
+              )}
+              Live Location
+            </Button>
           </div>
           <p className="text-sm text-muted-foreground mb-2">
             📍 {weather?.city || 'Loading...'}{weather?.country ? `, ${weather.country}` : ''}
